@@ -30,7 +30,7 @@ OLED_DY = 1.0
 XIAO = (21.0, 17.8, 1.2)
 CLEAR = (24.0, 21.0, 0.5)            # clear plastic over the XIAO. The USB port is 0.6 behind the front, so it has to be thin
 MPU = (16.0, 21.0, 1.2)
-BATTERY = (25.0, 37.0, 5.0)          # 502535 cell including its small protection board
+BATTERY = (30.0, 32.0, 4.0)          # 403030 cell including its small protection board
 BUTTON_H = 9.0                       # 6x6 button, total height
 WALL, GAP, RADIUS = 1.6, 0.4, 4.0    # case wall, space around the board, corner radius
 INNER = 1.2                          # inside corners, small so the square board fits
@@ -62,7 +62,7 @@ XIAO_PINS = [hole(c, r) for r in (0, 6) for c in range(16, 23)]
 CLEAR_C = (XIAO_C[0] - 0.4, XIAO_C[1])   # ends just before the USB port so the cable still fits
 MPU_PINS = [hole(22, r) for r in range(8, 16)]       # on the back
 MPU_C = (hole(22, 0)[0] + 1.3 - MPU[0] / 2, hole(0, 11.5)[1])
-BAT_C = (18.2, 21.2)                 # on the back, behind the big screen
+BAT_C = (16.5, 21.5)                 # on the back, behind the big screen
 SWITCH_C = hole(10, 17)              # on the back, at the top
 SWITCH_PINS = [hole(c, 17) for c in (9, 10, 11)]
 POSTS = [(x, y) for x in (BOARD_HOLE, BOARD[0] - BOARD_HOLE) for y in (BOARD_HOLE, BOARD[1] - BOARD_HOLE)]
@@ -189,7 +189,7 @@ def electronics():
     add("mpu_chip", slab(MPU_C, (4, 4), z + MPU[2], z + MPU[2] + 0.9), black)
     header("mpu", MPU_PINS, BACK_Z, z, FRONT_Z - 1, z + MPU[2] + 0.5)
     add("battery", slab(BAT_C, BATTERY[:2], BACK_Z + 0.6, BACK_Z + 0.6 + BATTERY[2]).edges("|Y").fillet(1.6), (0.72, 0.74, 0.78))
-    add("battery_tape", slab(BAT_C, (20, 30), BACK_Z, BACK_Z + 0.6), (0.95, 0.93, 0.85))
+    add("battery_tape", slab(BAT_C, (24, 26), BACK_Z, BACK_Z + 0.6), (0.95, 0.93, 0.85))
     add("switch_body", slab(SWITCH_C, (8.6, 3.6), BACK_Z, BACK_Z + 3.5), metal)
     add("switch_lever", slab((SWITCH_C[0] - 1.0, SWITCH_C[1]), (1.6, 1.6), BACK_Z + 3.5, BACK_Z + 6.5), black)
     add("switch_pins", pins(SWITCH_PINS, FRONT_Z - 1, BACK_Z, 0.5), gold)
