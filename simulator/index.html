@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blob ID card simulator</title>
+<style>
+  :root { --mm: min(7.2px, 1.06vw); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; overflow: hidden; background: #f4e9d8; color: #2b2440; font: 15px/1.5 Verdana, sans-serif; }
+  #strap { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* sizes are the real ones from hardware/card.py, in mm */
+  #card { position: absolute; left: 50%; top: 46%; width: calc(84 * var(--mm)); height: calc(64 * var(--mm)); margin: calc(-32 * var(--mm)) 0 0 calc(-42 * var(--mm));
+          background: #6fd6b2; border-radius: calc(5 * var(--mm)); box-shadow: inset 0 calc(-.8 * var(--mm)) 0 #49a888, 0 18px 34px #2b244044; cursor: grab; touch-action: none; user-select: none; }
+  #card.held { cursor: grabbing; }
+  #tab { position: absolute; left: calc(30 * var(--mm)); top: calc(-8 * var(--mm)); width: calc(24 * var(--mm)); height: calc(11 * var(--mm)); background: #6fd6b2; border-radius: calc(3 * var(--mm)); z-index: -1; }
+  #tab i { position: absolute; left: calc(5 * var(--mm)); top: calc(2.4 * var(--mm)); width: calc(14 * var(--mm)); height: calc(3.6 * var(--mm)); border-radius: 99px; background: #f4e9d8; }
+  canvas { position: absolute; image-rendering: pixelated; }
+  #big { left: calc(5.14 * var(--mm)); top: calc(16.9 * var(--mm)); width: calc(28 * var(--mm)); height: calc(32.7 * var(--mm)); border-radius: calc(4 * var(--mm)); outline: calc(.5 * var(--mm)) solid #14121f; }
+  #small { left: calc(38.7 * var(--mm)); top: calc(21.3 * var(--mm)); width: calc(21.8 * var(--mm)); height: calc(10.9 * var(--mm)); outline: calc(.7 * var(--mm)) solid #07070b; }
+  #name { position: absolute; left: 0; right: 0; top: calc(4.2 * var(--mm)); text-align: center; font: bold calc(6.6 * var(--mm))/1 Arial, sans-serif; color: #4fb593; }
+  .key { position: absolute; width: calc(6 * var(--mm)); height: calc(6 * var(--mm)); margin: calc(-3 * var(--mm)); top: calc(48.5 * var(--mm)); border: 0; border-radius: 50%; background: #2b2440; box-shadow: 0 3px 0 #14121f; cursor: pointer; }
+  .key:active { transform: translateY(2px); box-shadow: none; }
+  .key span { position: absolute; left: 50%; top: 108%; transform: translateX(-50%); font: bold calc(1.9 * var(--mm)) Verdana, sans-serif; color: #256b55; }
+  #kPage { left: calc(42 * var(--mm)); } #kPoke { left: calc(52.2 * var(--mm)); }
+  footer { position: fixed; bottom: 0; left: 0; right: 0; padding: 14px; text-align: center; }
+  footer button { font: inherit; color: inherit; border: 2px solid #2b2440; background: #fffaf0; border-radius: 8px; padding: 6px 14px; margin: 3px; cursor: pointer; }
+  footer button[aria-pressed=true] { background: #2b2440; color: #fffaf0; }
+  button:focus-visible { outline: 3px solid #c9431f; outline-offset: 2px; }
+  p { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<svg id="strap" aria-hidden="true"><path fill="none" stroke="#c9431f" stroke-width="10"/></svg>
+<div id="card">
+  <div id="tab"><i></i></div>
+  <div id="name">SAIKRISH</div>
+  <canvas id="big" width="120" height="140" aria-label="Big screen"></canvas>
+  <canvas id="small" width="128" height="64" aria-label="Small screen"></canvas>
+  <button class="key" id="kPage" aria-label="Page button"><span>PAGE</span></button>
+  <button class="key" id="kPoke" aria-label="Poke button, hold to change the colours"><span>POKE</span></button>
+</div>
+<footer>
+  <p>Drag the card around and shake it. Hold POKE to change the colours.</p>
+  <button id="walk" aria-pressed="false">Walk</button><button id="flat" aria-pressed="false">Lay it flat</button><button id="flip" aria-pressed="false">Turn it over</button>
+</footer>
+<script src="card.js"></script>
+<script>
+// card.js holds the card's real C++ code, compiled for the browser. This page
+// only works out what the tilt sensor would feel and shows the two screens.
+const $ = id => document.getElementById(id);
+const G = 2600;                       // px/s^2 on the page that counts as 1 g
+const now = { x: 0, y: 0, vx: 0, vy: 0, a: 0 }, hand = { x: 0, y: 0, down: false };
+const on = { walk: false, flat: false, flip: false };
+let buttons = 0, sim;
+
+async function start() {
+  const bytes = Uint8Array.from(atob(CARD_WASM), c => c.charCodeAt(0));
+  const none = new Proxy({}, { get: () => () => 0 });
+  const { instance } = await WebAssembly.instantiate(bytes, { wasi_snapshot_preview1: none });
+  sim = instance.exports;
+  if (sim._initialize) sim._initialize();
+  sim.begin(0);
+  requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
+}
+
+const bigCtx = $('big').getContext('2d'), smallCtx = $('small').getContext('2d');
+function show() {
+  sim.draw();
+  bigCtx.putImageData(new ImageData(new Uint8ClampedArray(sim.memory.buffer, sim.bigPixels(), 120 * 140 * 4).slice(), 120, 140), 0, 0);
+  const s = new Uint8Array(sim.memory.buffer, sim.smallPixels(), 128 * 64), im = smallCtx.createImageData(128, 64);
+  // many of these little screens have a yellow strip on top and blue below
+  for (let i = 0; i < s.length; i++) im.data.set(s[i] ? (i < 128 * 16 ? [255, 214, 70, 255] : [120, 214, 255, 255]) : [7, 7, 11, 255], i * 4);
+  smallCtx.putImageData(im, 0, 0);
+}
+
+let last = 0;
+function frame(t) {
+  const dt = Math.min(.05, (t - last) / 1000) || .016; last = t;
+  // the card is pulled to the hand (or hangs in the middle) by a spring
+  let tx = hand.down ? hand.x : 0, ty = hand.down ? hand.y : 0;
+  if (on.walk && !hand.down) { tx = Math.sin(t / 180) * 26; ty = Math.sin(t / 90) * 7; }
+  let ax = 0, ay = 0;
+  const n = 8, h = dt / n;
+  for (let i = 0; i < n; i++) {
+    const fx = (tx - now.x) * 260 - now.vx * 22, fy = (ty - now.y) * 260 - now.vy * 22;
+    now.vx += fx * h; now.vy += fy * h; now.x += now.vx * h; now.y += now.vy * h;
+    ax += fx / n; ay += fy / n;
+  }
+  const want = on.flip ? Math.PI : Math.max(-.6, Math.min(.6, now.vx * .0005));
+  now.a += (want - now.a) * Math.min(1, dt * 7);
+  // what the sensor feels: the push against gravity plus the movement
+  const px = ax / G, py = on.flat ? -ay / G : 1 - ay / G, c = Math.cos(now.a), s = Math.sin(now.a);
+  sim.step(dt, px * c - py * s, px * s + py * c, on.flat ? 1 : 0, buttons);
+  buttons = 0;
+  show();
+  $('card').style.transform = `translate(${now.x}px,${now.y}px) rotate(${now.a}rad)` + (on.flat ? ' scale(.92)' : '');
+  const r = $('tab').getBoundingClientRect(), mx = r.left + r.width / 2, my = r.top + r.height / 2;
+  document.querySelector('#strap path').setAttribute('d', `M${innerWidth / 2 - 120},-20 Q${mx - 40},${my / 2} ${mx},${my} Q${mx + 40},${my / 2} ${innerWidth / 2 + 120},-20`);
+  requestAnimationFrame(frame);
+}
+
+let grab = null;
+$('card').addEventListener('pointerdown', e => {
+  if (e.target.closest('.key')) return;
+  grab = { x: e.clientX - now.x, y: e.clientY - now.y }; hand.x = now.x; hand.y = now.y; hand.down = true;
+  $('card').setPointerCapture(e.pointerId); $('card').classList.add('held');
+});
+$('card').addEventListener('pointermove', e => { if (grab) { hand.x = e.clientX - grab.x; hand.y = e.clientY - grab.y; } });
+for (const n of ['pointerup', 'pointercancel']) $('card').addEventListener(n, () => { grab = null; hand.down = false; $('card').classList.remove('held'); });
+$('kPage').onclick = () => buttons |= 1;
+let holdTimer = 0, wasHeld = false;
+$('kPoke').addEventListener('pointerdown', () => { wasHeld = false; holdTimer = setTimeout(() => { wasHeld = true; buttons |= 4; }, 800); });
+$('kPoke').addEventListener('pointerup', () => clearTimeout(holdTimer));
+$('kPoke').addEventListener('pointerleave', () => clearTimeout(holdTimer));
+$('kPoke').onclick = () => { if (!wasHeld) buttons |= 2; wasHeld = false; };
+for (const k of ['walk', 'flat', 'flip']) $(k).onclick = e => { on[k] = !on[k]; e.target.setAttribute('aria-pressed', on[k]); };
+start();
+</script>
+</body>
+</html>
