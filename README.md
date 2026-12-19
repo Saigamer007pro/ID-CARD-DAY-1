@@ -108,16 +108,15 @@ Prices are from AliExpress and Amazon.ae on December 19, 2026. The neck strap, c
 | 9 | Thin insulated wire, 30 AWG | 1 (10 x 3 m) | 10.40 | $2.83 | [AliExpress](https://www.aliexpress.com/item/32985143672.html) |
 | 10 | M2 x 12 mm round head self-tapping screws | 4 (pack of 100) | 7.68 | $2.09 | [AliExpress](https://www.aliexpress.com/item/1005002306042593.html) |
 | 11 | Male header pins, 2.54 mm, 1 x 40 | 14 pins (10 strips) | 6.81 | $1.85 | [AliExpress](https://www.aliexpress.com/item/32973181162.html) |
-| 12 | Swivel hooks | 1 (3 sets) | 7.02 | $1.91 |  |
+| 12 | Swivel hooks | 1 (3 sets) | 7.02 | $1.91 | [search](https://www.aliexpress.com/w/wholesale-swivel-snap-hook-black.html) |
 | 13 | USB-A to USB-C data cable, 1 m | 1 | 16.80 | $4.57 | [AliExpress](https://www.aliexpress.com/item/1005006167565080.html) |
-| 14 | Mini breadboard, 170 points | 1 | 5.95 | $1.62 |  |
-| 15 | Jumper wires, male to female, 20 cm | 1 (40 wires) | 7.30 | $1.99 |  |
-| 16 | Neck strap | 1 | 3.67 | $1.00 |  |
-| 17 | 3D-printed case (2 parts) | 1 | 3.67 | $1.00 |  |
-| 18 | Clear plastic sheet 24 x 21 mm, 0.5 mm thick | 1 | 0.00 | $0.00 |  |
-| | **All parts** | | **217.73** | **$59.29** | |
+| 14 | Mini breadboard, 170 points | 1 | 5.95 | $1.62 | [AliExpress](https://www.aliexpress.com/item/1005008325506901.html) |
+| 15 | Jumper wires, male to female, 20 cm | 1 (40 wires) | 7.30 | $1.99 | [AliExpress](https://www.aliexpress.com/item/1005008997513936.html) |
+| 16 | Neck strap | 1 | 3.67 | $1.00 | [search](https://www.aliexpress.com/w/wholesale-black-neck-lanyard.html) |
+| 17 | 3D-printed case (2 parts) | 1 | 3.67 | $1.00 | [case files](https://github.com/Saigamer007pro/ID-CARD-DAY-1/tree/main/hardware/stl) |
+| 18 | Clear plastic sheet 24 x 21 mm, 0.5 mm thick | 1 | 0.00 | $0.00 | [search](https://www.aliexpress.com/w/wholesale-0.5mm-clear-pet-sheet.html) |
 | 19 | Shipping | 1 | 73.45 | $20.00 | |
-| | **Total** | | **291.18** | **$79.29** | |
+| | **Total** | | **291.18** | **$79.27** | |
 
 Only buy the battery if its page says it has a protection board (PCM).
 
