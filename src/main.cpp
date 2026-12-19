@@ -11,6 +11,12 @@
 #include <driver/rtc_io.h>
 #include "Card.h"
 #include "config.h"
+#if __has_include("MyPhoto.h")  // made by tools/gen_photo.py
+#include "MyPhoto.h"
+#define HAS_PHOTO 1
+#else
+#define HAS_PHOTO 0
+#endif
 
 // ---------------- Big screen (ST7789) ----------------
 class Screen : public lgfx::LGFX_Device {
@@ -190,29 +196,38 @@ static Canvas canvas;
 static Mono mono;
 static Card card;
 static Preferences prefs;
-static Button btnPage(PIN_BTN_PAGE), btnPoke(PIN_BTN_POKE);
+static Button btnNext(PIN_BTN_NEXT), btnPush(PIN_BTN_PUSH);
 
-// Both screens off, then deep sleep until the page button is pressed.
+// Both screens off, then deep sleep until NEXT is pressed.
 static void switchOff() {
   oled::power(false);
   tilt::sleep();
   tft.setBrightness(0);
   tft.sleep();
-  while (btnPage.pressed()) delay(10);
+  while (btnNext.pressed()) delay(10);
   delay(50);
   pinMode(PIN_TFT_BL, OUTPUT);  // keep the backlight off while asleep
   digitalWrite(PIN_TFT_BL, LOW);
   gpio_hold_en((gpio_num_t)PIN_TFT_BL);
   gpio_deep_sleep_hold_en();
-  rtc_gpio_pullup_en((gpio_num_t)PIN_BTN_PAGE);
-  rtc_gpio_pulldown_dis((gpio_num_t)PIN_BTN_PAGE);
-  esp_sleep_enable_ext0_wakeup((gpio_num_t)PIN_BTN_PAGE, 0);
+  rtc_gpio_pullup_en((gpio_num_t)PIN_BTN_NEXT);
+  rtc_gpio_pulldown_dis((gpio_num_t)PIN_BTN_NEXT);
+  esp_sleep_enable_ext0_wakeup((gpio_num_t)PIN_BTN_NEXT, 0);
   esp_deep_sleep_start();
 }
 
+static void showPhoto() {
+#if HAS_PHOTO
+  tft.startWrite();
+  tft.setAddrWindow(0, 0, Canvas::W * 2, Canvas::H * 2);
+  tft.writePixels(MY_PHOTO, Canvas::W * 2 * Canvas::H * 2, true);
+  tft.endWrite();
+#endif
+}
+
 static void message(const char* a, const char* b) {
-  canvas.rect(0, 0, Canvas::W, Canvas::H, 0x2B2A5A);
-  canvas.centred(a, Canvas::W / 2, 58, 0xFBF1DC);
+  canvas.rect(0, 0, Canvas::W, Canvas::H, 0x000000);
+  canvas.centred(a, Canvas::W / 2, 58, 0xE9ECEF);
   canvas.centred(b, Canvas::W / 2, 72, 0x5EE6B0);
   tft.show(canvas);
 }
@@ -251,11 +266,11 @@ static void learnUp() {
 
 void setup() {
   Serial.begin(115200);
-  rtc_gpio_deinit((gpio_num_t)PIN_BTN_PAGE);  // give the pins back after deep sleep
+  rtc_gpio_deinit((gpio_num_t)PIN_BTN_NEXT);  // give the pins back after deep sleep
   gpio_deep_sleep_hold_dis();
   gpio_hold_dis((gpio_num_t)PIN_TFT_BL);
-  btnPage.begin();
-  btnPoke.begin();
+  btnNext.begin();
+  btnPush.begin();
 
   Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
   Wire.setClock(400000);
@@ -270,8 +285,8 @@ void setup() {
 
   prefs.begin("idcard", false);
   if (tilt::ok) {
-    // Hold the poke button while switching on to do this again.
-    if (!prefs.isKey("upX") || btnPoke.pressed()) learnUp();
+    // Hold PUSH while switching on to do this again.
+    if (!prefs.isKey("upX") || btnPush.pressed()) learnUp();
     tilt::upX = prefs.getFloat("upX", 0);
     tilt::upY = prefs.getFloat("upY", 1);
   } else {
@@ -296,7 +311,7 @@ void loop() {
   if (!tilt::ok) in.right = 0.12f * sinf(millis() * 0.0035f);  // no sensor: a gentle breeze
   else if (tilt::read(x, y, z)) tilt::toCard(x, y, z, in);     // on a bad read keep the last one
 
-  Button::Event page = btnPage.poll(), poke = btnPoke.poll();
+  Button::Event page = btnNext.poll(), poke = btnPush.poll();
   if (page == Button::Long) switchOff();
   in.pagePressed = page == Button::Short;
   in.pokePressed = poke == Button::Short;
@@ -306,8 +321,17 @@ void loop() {
   if (card.theme() != savedTheme) prefs.putInt("theme", savedTheme = card.theme());
   if (card.stillFor() > OFF_AFTER_S) switchOff();
 
-  card.draw(canvas);
-  tft.show(canvas);
+  static bool photoUp = false;
+  if (HAS_PHOTO && card.page() == Page::Photo) {
+    // The photo uses every pixel of the screen and only has to be sent once.
+    if (!photoUp) showPhoto();
+    photoUp = true;
+    delay(10);
+  } else {
+    photoUp = false;
+    card.draw(canvas);
+    tft.show(canvas);
+  }
   if (strip == 0) card.drawOled(mono);
   oled::showStrip(mono, strip);
   strip = (strip + 1) % 8;

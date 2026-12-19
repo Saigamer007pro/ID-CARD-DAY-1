@@ -6,12 +6,12 @@
 struct Input {
   // What the tilt sensor feels, in g. Held upright and still this is 0, 1, 0.
   float right = 0, up = 1, out = 0;
-  bool pagePressed = false;   // short press of the page button
-  bool pokePressed = false;   // short press of the poke button
-  bool pokeHeld = false;      // long press of the poke button
+  bool pagePressed = false;   // short press of NEXT
+  bool pokePressed = false;   // short press of PUSH
+  bool pokeHeld = false;      // long press of PUSH
 };
 
-enum class Page : uint8_t { Blob, Id, Link, COUNT };
+enum class Page : uint8_t { Photo, Blob, Link, COUNT };
 
 class Card {
  public:
@@ -31,7 +31,7 @@ class Card {
   static constexpr int TRACE = 120;
   Blob pet;
   Mood state = Mood::Calm;
-  Page current = Page::Blob;
+  Page current = Page::Photo;
   int themeNo = 0;
   float time = 0, still = 0, shake = 0, moodT = 0, flatT = 0, flipT = 0, traceT = 0;
   float avgR = 0, avgU = 1, avgO = 0;
@@ -43,6 +43,6 @@ class Card {
   void setMood(Mood m) { if (m != state) { state = m; moodT = 0; } }
   void think(float dt, const Input& in);
   void drawScene(Canvas& c) const;
-  void drawId(Canvas& c) const;
+  void drawPhotoFrame(Canvas& c) const;
   void drawLink(Canvas& c) const;
 };

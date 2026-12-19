@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "images")
-PAPER = (244, 233, 216)
+PAPER = (38, 40, 46)
 TEX = os.path.join(ROOT, "hardware", "textures")      # shown on the screens in the renders
 for d in (OUT, TEX):
     os.makedirs(d, exist_ok=True)
@@ -51,8 +51,9 @@ with tempfile.TemporaryDirectory() as tmp:
     for p in sorted(glob.glob(at("screen-*.big"))):
         n = os.path.basename(p)[:-4]
         pair(at(n)).save(os.path.join(OUT, n + ".png"), optimize=True)
-    big(at("screen-whee"), 4).save(os.path.join(TEX, "tex-big.png"), optimize=True)
-    small(at("screen-whee"), 4).save(os.path.join(TEX, "tex-small.png"), optimize=True)
+    for n in ("photo", "whee"):
+        big(at("screen-" + n), 4).save(os.path.join(TEX, f"big-{n}.png"), optimize=True)
+        small(at("screen-" + n), 4).save(os.path.join(TEX, f"small-{n}.png"), optimize=True)
     sheet = Image.new("RGB", (5 * 260 + 20, 320), PAPER)
     for i in range(5):
         a = big(at(f"theme-{i}"))

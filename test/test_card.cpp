@@ -84,22 +84,22 @@ int main() {
     Input in = held(0, 1);
     in.pagePressed = true;
     run(c, 0.2f, in);
-    check(c.page() == Page::Id, "page button: Blob to ID");
+    check(c.page() == Page::Blob, "NEXT: photo to Blob");
     run(c, 0.2f, in);
-    check(c.page() == Page::Link, "page button: ID to QR code");
+    check(c.page() == Page::Link, "NEXT: Blob to QR code");
     run(c, 0.2f, in);
-    check(c.page() == Page::Blob, "page button: QR code back to Blob");
+    check(c.page() == Page::Photo, "NEXT: QR code back to the photo");
     in.pagePressed = false;
     in.pokePressed = true;
     float far = 0;
     run(c, DT * 1.5f, in);
     for (int i = 0; i < 60; i++) { c.update(DT, held(0, 1)); far = fmaxf(far, fabsf(c.blob().x() - 60)); }
-    check(far > 12, "poking him makes him swing");
+    check(far > 12 && c.page() == Page::Blob, "PUSH shows Blob and makes him swing");
     in.pokePressed = false;
     in.pokeHeld = true;
     int start = c.theme();
     for (int i = 0; i < Card::THEMES; i++) run(c, 0.1f, in);
-    check(c.theme() == start, "holding poke goes round all the colours");
+    check(c.theme() == start, "holding PUSH goes round all the colours");
   }
   {
     Card c;  // one hour of nonsense: never lose him, never get a broken number

@@ -1,30 +1,29 @@
 #include "Card.h"
-#include "Portrait.h"
 #include "QrCode.h"
 #include "config.h"
 
 struct Theme {
-  uint32_t skyTop, skyLow, sun, hillFar, hillNear, branch, leaf, paper, ink, dim, accent;
+  uint32_t skyTop, skyLow, sun, hillFar, hillNear, branch, leaf;
   BlobColors blob;
 };
 static const Theme LOOKS[Card::THEMES] = {
-  // Evening, minty Blob
-  {0x2B2A5A, 0xF08A6C, 0xFFE0A3, 0x7A4B7C, 0x43315F, 0x3A2438, 0x6FBF73, 0xFBF1DC, 0x2B2440, 0x9A8C98, 0xC9431F,
-   {0x5EE6B0, 0xD5FFEC, 0x2FA57E, 0xF3D9A4, 0xFF9E9E}},
+  // Black, minty Blob
+  {0x000000, 0x14161B, 0xE9ECEF, 0x1F232A, 0x0E1013, 0x4B515B, 0x3FA37F,
+   {0x5EE6B0, 0xD5FFEC, 0x2FA57E, 0xC9CED6, 0xFF9E9E}},
+  // Evening, orange Blob
+  {0x2B2A5A, 0xF08A6C, 0xFFE0A3, 0x7A4B7C, 0x43315F, 0x3A2438, 0x6FBF73,
+   {0xFFB25E, 0xFFEFD6, 0xCF7B25, 0xF3D9A4, 0xFF8E7A}},
   // Morning, coral Blob
-  {0x6EC6E8, 0xFDF0C8, 0xFFFFFF, 0x9AD0A6, 0x4E9F7A, 0x6A4630, 0x7CC36A, 0xF4FBF6, 0x17384A, 0x7C9AA3, 0x1A7390,
+  {0x6EC6E8, 0xFDF0C8, 0xFFFFFF, 0x9AD0A6, 0x4E9F7A, 0x6A4630, 0x7CC36A,
    {0xFF8A75, 0xFFE0D6, 0xC7503F, 0x7A5233, 0xFFC2C2}},
-  // Desert, blue Blob
-  {0xF2A65A, 0xFCE3B4, 0xFFF6D8, 0xDB8A4D, 0xB0603A, 0x5B3322, 0x8AA04B, 0xFFF4E0, 0x43241A, 0xA98467, 0xA8401F,
-   {0x62B6F0, 0xDDF2FF, 0x2F74B5, 0x7A4A2C, 0xFFA7B5}},
   // Night, purple Blob
-  {0x0D1026, 0x33306B, 0xF1F0DC, 0x232456, 0x15163A, 0x4A3A5E, 0x3D6B6E, 0xE9E7FB, 0x1A1838, 0x8582AB, 0x5B41DB,
+  {0x0D1026, 0x33306B, 0xF1F0DC, 0x232456, 0x15163A, 0x4A3A5E, 0x3D6B6E,
    {0xB79BFF, 0xF1EAFF, 0x7758CF, 0xC9BFA0, 0xFFA9D6}},
   // Candy, yellow Blob
-  {0xFF9BC2, 0xFFE3EC, 0xFFFFFF, 0xF4B6D8, 0xC986C9, 0x7A3F63, 0xFF7FA5, 0xFFF3F8, 0x4A1F3D, 0xB58BA5, 0xC92C68,
+  {0xFF9BC2, 0xFFE3EC, 0xFFFFFF, 0xF4B6D8, 0xC986C9, 0x7A3F63, 0xFF7FA5,
    {0xFFD65A, 0xFFF7D0, 0xD69A1E, 0x7A3F63, 0xFF9E80}},
 };
-static constexpr int NIGHT = 3;
+static constexpr int BLACK = 0, NIGHT = 3;  // these two have stars
 
 static uint32_t mix(uint32_t a, uint32_t b, float u) {
   uint32_t o = 0;
@@ -104,7 +103,7 @@ void Card::think(float dt, const Input& in) {
 // ---------------- Big screen ----------------
 void Card::draw(Canvas& c) const {
   switch (current) {
-    case Page::Id: drawId(c); break;
+    case Page::Photo: drawPhotoFrame(c); break;
     case Page::Link: drawLink(c); break;
     default:
       drawScene(c);
@@ -122,7 +121,7 @@ void Card::drawScene(Canvas& c) const {
   for (int y = 0; y < H; y++)
     for (int x = 0; x < W; x++) c.dot(x, y, band[(int)(y * 7.9f / H + BAYER[y & 3][x & 3] / 16.0f)]);
 
-  if (space || themeNo == NIGHT) {
+  if (space || themeNo == NIGHT || themeNo == BLACK) {
     for (uint32_t i = 0; i < 34; i++) {
       uint32_t h = i * 2654435761u;
       bool on = ((int)(time * 2) + i) % 7 != 0;
@@ -157,67 +156,39 @@ void Card::drawScene(Canvas& c) const {
   c.rect(58, 8, 4, 7, t.blob.rope);
 }
 
-void Card::drawId(Canvas& c) const {
-  const Theme& t = LOOKS[themeNo];
+// Shown until you add your own photo with tools/gen_photo.py.
+void Card::drawPhotoFrame(Canvas& c) const {
   const int W = Canvas::W, H = Canvas::H;
-  c.rect(0, 0, W, H, t.paper);
-  c.rect(0, 0, W, 26, t.accent);
-  c.rect(0, 26, W, 2, t.ink);
-  c.centred(CARD_TITLE, W / 2, 12, t.paper);
-
-  const int px = 12, py = 36, ps = 48;  // photo
-  c.rect(px - 2, py - 2, ps + 4, ps + 4, t.ink);
-  c.rect(px, py, ps, ps, mix(t.accent, t.paper, 0.7f));
-#if PORTRAIT_SIZE
-  for (int y = 0; y < ps; y++)
-    for (int x = 0; x < ps; x++)
-      c.px[(py + y) * W + px + x] = PORTRAIT[(y * PORTRAIT_SIZE / ps) * PORTRAIT_SIZE + x * PORTRAIT_SIZE / ps];
-#else
-  for (int y = 6; y < ps; y += 8) c.rect(px, py + y, ps, 1, mix(t.accent, t.paper, 0.55f));
-  Blob::portrait(c, px + ps / 2, py + ps / 2 + 3, t.blob, time);
-#endif
-  const int fx = 68;
-  c.text("CARD", fx, 36, t.dim, FONT_TINY);
-  c.text(CARD_NUMBER, fx, 43, t.ink);
-  c.text("ISSUED", fx, 56, t.dim, FONT_TINY);
-  c.text(CARD_ISSUED, fx, 63, t.ink);
-  c.text("PET", fx, 76, t.dim, FONT_TINY);
-  c.text("BLOB", 83, 75, t.ink);
-
-  int k = Canvas::fitScale(CARD_NAME, W - 16, 2);
-  c.centred(CARD_NAME, W / 2, 93, t.ink, FONT_BIG, k);
-  c.centred(CARD_ROLE, W / 2, 111, t.accent, FONT_TINY);
-  uint32_t h = 2166136261u;  // decorative bars made from the name
-  const char* s = CARD_NAME;
-  for (int x = 24; x < W - 24;) {
-    h = (h ^ (uint8_t)*s) * 16777619u;
-    if (*++s == 0) s = CARD_NAME;
-    int bar = 1 + ((h >> 9) & 1) + ((h >> 13) & 1);
-    if (x + bar > W - 24) break;
-    c.rect(x, 121, bar, 9, t.ink);
-    x += bar + 1 + ((h >> 17) & 1);
-  }
+  const uint32_t back = 0x101216, person = 0x3A4049, text = 0xE9ECEF;
+  c.rect(0, 0, W, H, back);
+  c.disc(W / 2, 48, 19, person);
+  for (int y = 74; y < H; y++)  // shoulders
+    for (int x = 0; x < W; x++) {
+      float u = (x - W / 2) / 43.0f, v = (y - 112) / 38.0f;
+      if (u * u + v * v <= 1 || (y > 112 && fabsf(u) <= 1)) c.dot(x, y, person);
+    }
+  c.centred("YOUR PHOTO", W / 2, 97, text);
+  c.centred("GOES HERE", W / 2, 108, text);
 }
 
 void Card::drawLink(Canvas& c) const {
-  const Theme& t = LOOKS[themeNo];
   const int W = Canvas::W, quiet = 4;
   int k = W / (QR_SIZE + 2 * quiet);
   if (k < 1) k = 1;
   int box = (QR_SIZE + 2 * quiet) * k, x0 = (W - box) / 2, y0 = 70 - box / 2;
   c.rect(0, 0, W, Canvas::H, 0xFFFFFF);
-  c.centred("SCAN ME", W / 2, 10, t.ink);
+  c.centred("SCAN ME", W / 2, 10, 0x000000);  // black on white, or phones can't read it
   for (int y = 0; y < QR_SIZE; y++)
     for (int x = 0; x < QR_SIZE; x++)
       if (QR_ROWS[y][x >> 3] >> (7 - (x & 7)) & 1) c.rect(x0 + (x + quiet) * k, y0 + (y + quiet) * k, k, k, 0x000000);
-  c.centred(CARD_LINK_LABEL, W / 2, 123, t.accent);
+  c.centred(CARD_LINK_LABEL, W / 2, 123, 0x000000);
 }
 
 // ---------------- Small screen ----------------
 void Card::drawOled(Mono& m) const {
   m.clear();
   static const char* const SAYS[] = {"HELLO, I'M", "WHEEEEE!", "SO DIZZY...", "NO GRAVITY", "WRONG WAY UP!", "OH! HI!", "ZZZ..."};
-  const char* top = current == Page::Id ? CARD_TITLE : current == Page::Link ? "SCAN THE CODE" : SAYS[(int)state];
+  const char* top = current == Page::Photo ? SAYS[0] : current == Page::Link ? "SCAN THE CODE" : SAYS[(int)state];
   m.centred(top, 64, 4, 1);
   int k = Mono::fitScale(CARD_NAME, 124, 2);
   m.centred(CARD_NAME, 64, k == 2 ? 20 : 24, 1, FONT_BIG, k);

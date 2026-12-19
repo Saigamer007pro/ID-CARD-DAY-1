@@ -28,10 +28,10 @@ def save(name, w, h, body):
 # ---------------- wiring ----------------
 LEFT = [("Big screen (ST7789)", [("VCC", "3V3"), ("GND", "GND"), ("SCL", P("TFT_SCLK")), ("SDA", P("TFT_MOSI")), ("RES", P("TFT_RST")),
          ("DC", P("TFT_DC")), ("CS", P("TFT_CS")), ("BLK", P("TFT_BL"))]),
-        ("Page button", [("one side", P("BTN_PAGE")), ("other side", "GND")])]
+        ("NEXT button", [("one side", P("BTN_NEXT")), ("other side", "GND")])]
 RIGHT = [("Small screen (SSD1306)", [("VCC", "3V3"), ("GND", "GND"), ("SCL", P("I2C_SCL")), ("SDA", P("I2C_SDA"))]),
          ("Tilt sensor (MPU6050)", [("VCC", "3V3"), ("GND", "GND"), ("SCL", P("I2C_SCL")), ("SDA", P("I2C_SDA"))]),
-         ("Poke button", [("one side", P("BTN_POKE")), ("other side", "GND")])]
+         ("PUSH button", [("one side", P("BTN_PUSH")), ("other side", "GND")])]
 out = []
 
 
@@ -66,10 +66,10 @@ battery = (f'<path d="M470,{bottom - 10} V{by + 24} H400" fill="none" stroke="{I
 save("wiring.svg", 1100, by + 112, chip + "".join(out) + battery)
 
 # ---------------- soldering map ----------------
-S = 7.6
+S = 8.6
 W, H = C.BOARD[0] * S, C.BOARD[1] * S
-XIAO_TOP = ["D7", "D8", "D9", "D10", "3V3", "GND", "5V"]      # row 7, from the left in the front view
-XIAO_BOTTOM = ["D6", "D5", "D4", "D3", "D2", "D1", "D0"]      # row 1
+XIAO_TOP = ["D6", "D5", "D4", "D3", "D2", "D1", "D0"]         # row 6, from the left in the front view
+XIAO_BOTTOM = ["D7", "D8", "D9", "D10", "3V3", "GND", "5V"]   # row 0
 
 
 def view(ox, oy, title, back):
@@ -77,8 +77,8 @@ def view(ox, oy, title, back):
     Y = lambda y: oy + (C.BOARD[1] - y) * S
     b = [f'<text x="{ox + W / 2}" y="{oy - 18}" text-anchor="middle" font-size="18" font-weight="bold">{title}</text>',
          f'<rect x="{ox}" y="{oy}" width="{W}" height="{H}" rx="6" fill="#2f8f5b"/>']
-    for c in range(28):
-        for r in range(22):
+    for c in range(C.COLS):
+        for r in range(C.ROWS):
             x, yy = C.hole(c, r)
             b.append(f'<circle cx="{X(x):.1f}" cy="{Y(yy):.1f}" r="2.6" fill="#1d5c3a"/>')
     for p in C.POSTS:
@@ -97,18 +97,18 @@ def view(ox, oy, title, back):
         for n, p in C.BUTTONS.items():
             legs = [(p[0] + i * 1.5 * C.GRID[2], p[1] + j * C.GRID[2]) for i in (-1, 1) for j in (-1, 1)]
             part(n, p, (6.4, 6.4), legs, INK)
+        part("XIAO", C.XIAO_C, C.XIAO, C.XIAO_PINS, INK)
+        ux = X(C.XIAO_C[0] + 8.3)
+        b.append(f'<rect x="{ux - 3.7 * S:.1f}" y="{Y(C.XIAO_C[1]) - 4.5 * S:.1f}" width="{7.4 * S:.1f}" height="{9 * S:.1f}" rx="8" fill="#c9ccd6" stroke="{INK}"/><text x="{ux:.1f}" y="{Y(C.XIAO_C[1]) + 5:.1f}" text-anchor="middle" font-size="12">USB</text>')
+        for names, row, dy in ((XIAO_TOP, 6, 17), (XIAO_BOTTOM, 0, -10)):
+            for i, n in enumerate(names):
+                x, yy = C.hole(16 + i, row)
+                b.append(f'<text x="{X(x):.1f}" y="{Y(yy) + dy:.1f}" text-anchor="middle" font-size="7.5" font-weight="bold" fill="#fffaf0">{n}</text>')
     else:
         part("Battery|(taped on, no pins)", C.BAT_C, C.BATTERY, [], "#c9ccd6", INK)
         part("Tilt|sensor", C.MPU_C, C.MPU, C.MPU_PINS, "#2b3f8f")
         part("", C.SWITCH_C, (8.6, 3.6), C.SWITCH_PINS, "#c9ccd6", INK)
         b.append(f'<text x="{X(C.SWITCH_C[0] - 6):.1f}" y="{Y(C.SWITCH_C[1]) + 5:.1f}" fill="#fffaf0" font-weight="bold">Switch</text>')
-        part("XIAO", C.XIAO_C, C.XIAO, C.XIAO_PINS, INK)
-        ux = X(C.XIAO_C[0] + 8.3)
-        b.append(f'<rect x="{ux - 3.7 * S:.1f}" y="{Y(C.XIAO_C[1]) - 4.5 * S:.1f}" width="{7.4 * S:.1f}" height="{9 * S:.1f}" rx="8" fill="#c9ccd6" stroke="{INK}"/><text x="{ux:.1f}" y="{Y(C.XIAO_C[1]) + 5:.1f}" text-anchor="middle" font-size="12">USB</text>')
-        for names, row, dy in ((XIAO_TOP, 7, -12), (XIAO_BOTTOM, 1, 20)):
-            for i, n in enumerate(names):
-                x, yy = C.hole(21 + i, row)
-                b.append(f'<text x="{X(x):.1f}" y="{Y(yy) + dy:.1f}" text-anchor="middle" font-size="7.5" font-weight="bold" fill="#fffaf0">{n}</text>')
     return "".join(b)
 
 

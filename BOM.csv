@@ -3,14 +3,14 @@ Item,Part,Qty,Unit price (USD),Total (USD),Link,Notes
 2,1.69in colour screen; ST7789; 240x280; SPI; 8 pins,1,3.00,3.00,https://www.aliexpress.com/item/1005003762571358.html,Board about 31.5 x 39 mm; pins on a short side
 3,0.96in OLED; SSD1306; 128x64; I2C; 4 pins,1,2.00,2.00,https://www.aliexpress.com/w/wholesale-0.96-oled-ssd1306-i2c-4pin.html,Board about 27.3 x 27.8 mm; yellow-blue looks best
 4,MPU6050 tilt sensor (GY-521 board),1,2.00,2.00,https://www.aliexpress.com/w/wholesale-gy-521-mpu6050.html,
-5,LiPo battery 503040; 3.7 V; 600 mAh; with protection board,1,4.00,4.00,https://www.aliexpress.com/w/wholesale-503040-600mah-3.7v-protection.html,5 x 30 x 40 mm; many sellers can't ship batteries so check local shops too
-6,Perfboard 6 x 8 cm; double sided,1,1.00,1.00,https://www.aliexpress.com/w/wholesale-6x8cm-perfboard-double-sided.html,28 x 22 holes
+5,LiPo battery 502535; 3.7 V; about 400 mAh; with protection board,1,4.00,4.00,https://www.aliexpress.com/w/wholesale-502535-3.7v-protection.html,5 x 25 x 35 mm; many sellers can't ship batteries so check local shops too
+6,Perfboard 5 x 7 cm; double sided,1,1.00,1.00,https://www.aliexpress.com/w/wholesale-5x7cm-perfboard-double-sided.html,24 x 18 holes
 7,Push button 6 x 6 x 9 mm,2,0.10,0.20,https://www.aliexpress.com/w/wholesale-6x6x9mm-tactile-switch.html,9 mm total height
-8,Slide switch SS12D00 with 4 mm lever,1,0.20,0.20,https://www.aliexpress.com/w/wholesale-ss12d00g4-slide-switch.html,
+8,Slide switch SS12D00 with 3 mm lever,1,0.20,0.20,https://www.aliexpress.com/w/wholesale-ss12d00g3-slide-switch.html,
 9,Thin insulated wire (30 AWG),1,2.00,2.00,https://www.aliexpress.com/w/wholesale-30awg-wrapping-wire.html,
-10,M2 x 14 mm screws,4,0.10,0.40,https://www.aliexpress.com/w/wholesale-m2-14mm-self-tapping-screw.html,Self-tapping; round heads up to 3.8 mm wide
+10,M2 x 12 mm screws,4,0.10,0.40,https://www.aliexpress.com/w/wholesale-m2-12mm-self-tapping-screw.html,Self-tapping; round heads up to 3.8 mm wide
 11,Double-sided foam tape,1,0.50,0.50,,Holds the battery
 12,Lanyard,1,1.00,1.00,https://www.aliexpress.com/w/wholesale-lanyard-id-card.html,
-13,3D-printed case (2 parts),1,1.00,1.00,,Filament estimate; under 30 g
+13,3D-printed case (2 parts),1,1.00,1.00,,Filament estimate; about 20 g
 14,Shipping,1,10.00,10.00,,Estimate
 ,Total including shipping,,,35.30,,All prices are estimates from Dec 19 2026 and change with the order

@@ -3,45 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blob ID card simulator</title>
+<title>ID card simulator</title>
 <style>
   :root { --mm: min(7.2px, 1.06vw); }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; overflow: hidden; background: #f4e9d8; color: #2b2440; font: 15px/1.5 Verdana, sans-serif; }
+  body { margin: 0; min-height: 100vh; overflow: hidden; background: #26282e; color: #e9ecef; font: 15px/1.5 Verdana, sans-serif; }
   #strap { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   /* sizes are the real ones from hardware/card.py, in mm */
-  #card { position: absolute; left: 50%; top: 46%; width: calc(84 * var(--mm)); height: calc(64 * var(--mm)); margin: calc(-32 * var(--mm)) 0 0 calc(-42 * var(--mm));
-          background: #6fd6b2; border-radius: calc(5 * var(--mm)); box-shadow: inset 0 calc(-.8 * var(--mm)) 0 #49a888, 0 18px 34px #2b244044; cursor: grab; touch-action: none; user-select: none; }
+  #card { position: absolute; left: 50%; top: 46%; width: calc(74 * var(--mm)); height: calc(54 * var(--mm)); margin: calc(-27 * var(--mm)) 0 0 calc(-37 * var(--mm));
+          background: #0d0e11; border-radius: calc(4 * var(--mm)); box-shadow: inset 0 0 0 1px #3a3f48, 0 18px 34px #0008; cursor: grab; touch-action: none; user-select: none; }
   #card.held { cursor: grabbing; }
-  #tab { position: absolute; left: calc(30 * var(--mm)); top: calc(-8 * var(--mm)); width: calc(24 * var(--mm)); height: calc(11 * var(--mm)); background: #6fd6b2; border-radius: calc(3 * var(--mm)); z-index: -1; }
-  #tab i { position: absolute; left: calc(5 * var(--mm)); top: calc(2.4 * var(--mm)); width: calc(14 * var(--mm)); height: calc(3.6 * var(--mm)); border-radius: 99px; background: #f4e9d8; }
+  #tab { position: absolute; left: calc(25 * var(--mm)); top: calc(-8 * var(--mm)); width: calc(24 * var(--mm)); height: calc(11 * var(--mm)); background: #0d0e11; box-shadow: 0 0 0 1px #3a3f48; border-radius: calc(3 * var(--mm)); z-index: -1; }
+  #tab i { position: absolute; left: calc(5 * var(--mm)); top: calc(2.4 * var(--mm)); width: calc(14 * var(--mm)); height: calc(3.6 * var(--mm)); border-radius: 99px; background: #26282e; }
   canvas { position: absolute; image-rendering: pixelated; }
-  #big { left: calc(5.14 * var(--mm)); top: calc(16.9 * var(--mm)); width: calc(28 * var(--mm)); height: calc(32.7 * var(--mm)); border-radius: calc(4 * var(--mm)); outline: calc(.5 * var(--mm)) solid #14121f; }
-  #small { left: calc(38.7 * var(--mm)); top: calc(21.3 * var(--mm)); width: calc(21.8 * var(--mm)); height: calc(10.9 * var(--mm)); outline: calc(.7 * var(--mm)) solid #07070b; }
-  #name { position: absolute; left: 0; right: 0; top: calc(4.2 * var(--mm)); text-align: center; font: bold calc(6.6 * var(--mm))/1 Arial, sans-serif; color: #4fb593; }
-  .key { position: absolute; width: calc(6 * var(--mm)); height: calc(6 * var(--mm)); margin: calc(-3 * var(--mm)); top: calc(48.5 * var(--mm)); border: 0; border-radius: 50%; background: #2b2440; box-shadow: 0 3px 0 #14121f; cursor: pointer; }
+  #big { left: calc(5.24 * var(--mm)); top: calc(11.9 * var(--mm)); width: calc(28 * var(--mm)); height: calc(32.7 * var(--mm)); border-radius: calc(4 * var(--mm)); outline: calc(.5 * var(--mm)) solid #000; }
+  #small { left: calc(38.8 * var(--mm)); top: calc(11.2 * var(--mm)); width: calc(21.8 * var(--mm)); height: calc(10.9 * var(--mm)); outline: calc(.7 * var(--mm)) solid #07070b; }
+  .key { position: absolute; width: calc(6 * var(--mm)); height: calc(6 * var(--mm)); margin: calc(-3 * var(--mm)); left: calc(39.5 * var(--mm)); border: 0; border-radius: 50%; background: #5ee6b0; box-shadow: 0 3px 0 #2fa57e; cursor: pointer; }
   .key:active { transform: translateY(2px); box-shadow: none; }
-  .key span { position: absolute; left: 50%; top: 108%; transform: translateX(-50%); font: bold calc(1.9 * var(--mm)) Verdana, sans-serif; color: #256b55; }
-  #kPage { left: calc(42 * var(--mm)); } #kPoke { left: calc(52.2 * var(--mm)); }
+  .key span { position: absolute; left: 50%; bottom: 106%; transform: translateX(-50%); font: bold calc(1.9 * var(--mm)) Verdana, sans-serif; color: #e9ecef; }
+  #kPage { top: calc(35.9 * var(--mm)); } #kPoke { top: calc(46 * var(--mm)); }
+  #xiao { position: absolute; left: calc(45.5 * var(--mm)); top: calc(32.1 * var(--mm)); width: calc(21 * var(--mm)); height: calc(17.8 * var(--mm)); border-radius: calc(1.5 * var(--mm)); background: #1b1d22; box-shadow: inset 0 0 0 1px #4b515b; }
+  #xiao::before { content: ""; position: absolute; left: 8%; top: 18%; width: 55%; height: 64%; background: #b9bdc4; border-radius: 3px; }
+  #xiao::after { content: ""; position: absolute; right: -7%; top: 25%; width: 34%; height: 50%; background: #d5d8dd; border-radius: 6px; }
   footer { position: fixed; bottom: 0; left: 0; right: 0; padding: 14px; text-align: center; }
-  footer button { font: inherit; color: inherit; border: 2px solid #2b2440; background: #fffaf0; border-radius: 8px; padding: 6px 14px; margin: 3px; cursor: pointer; }
-  footer button[aria-pressed=true] { background: #2b2440; color: #fffaf0; }
-  button:focus-visible { outline: 3px solid #c9431f; outline-offset: 2px; }
+  footer button { font: inherit; color: inherit; border: 2px solid #5a616c; background: #0d0e11; border-radius: 8px; padding: 6px 14px; margin: 3px; cursor: pointer; }
+  footer button[aria-pressed=true] { background: #5ee6b0; color: #0d0e11; }
+  button:focus-visible { outline: 3px solid #ffd646; outline-offset: 2px; }
   p { margin: 0 0 8px; }
+  .pick { display: inline-block; border: 2px solid #5ee6b0; border-radius: 8px; padding: 6px 14px; margin: 3px; cursor: pointer; }
+  .pick input { position: absolute; opacity: 0; width: 1px; }
+  .pick:focus-within { outline: 3px solid #ffd646; }
 </style>
 </head>
 <body>
-<svg id="strap" aria-hidden="true"><path fill="none" stroke="#c9431f" stroke-width="10"/></svg>
+<svg id="strap" aria-hidden="true"><path fill="none" stroke="#5ee6b0" stroke-width="10"/></svg>
 <div id="card">
   <div id="tab"><i></i></div>
-  <div id="name">SAIKRISH</div>
-  <canvas id="big" width="120" height="140" aria-label="Big screen"></canvas>
+  <div id="xiao"></div>
+  <canvas id="big" width="240" height="280" aria-label="Big screen"></canvas>
   <canvas id="small" width="128" height="64" aria-label="Small screen"></canvas>
-  <button class="key" id="kPage" aria-label="Page button"><span>PAGE</span></button>
-  <button class="key" id="kPoke" aria-label="Poke button, hold to change the colours"><span>POKE</span></button>
+  <button class="key" id="kPage" aria-label="Next page"><span>NEXT</span></button>
+  <button class="key" id="kPoke" aria-label="Push Blob, hold to change the colours"><span>PUSH</span></button>
 </div>
 <footer>
-  <p>Drag the card around and shake it. Hold POKE to change the colours.</p>
+  <p>NEXT changes the page. PUSH makes Blob swing, and holding it changes the colours. You can also drag the card and shake it.</p>
+  <label class="pick">Try your photo<input type="file" id="pick" accept="image/*"></label>
   <button id="walk" aria-pressed="false">Walk</button><button id="flat" aria-pressed="false">Lay it flat</button><button id="flip" aria-pressed="false">Turn it over</button>
 </footer>
 <script src="card.js"></script>
@@ -65,9 +71,24 @@ async function start() {
 }
 
 const bigCtx = $('big').getContext('2d'), smallCtx = $('small').getContext('2d');
+// A photo you pick here is only shown on this page. It isn't uploaded anywhere.
+let photo = null;
+const tmp = Object.assign(document.createElement('canvas'), { width: 120, height: 140 });
+$('pick').onchange = async e => {
+  if (!e.target.files[0]) return;
+  const im = await createImageBitmap(e.target.files[0]), k = Math.max(240 / im.width, 280 / im.height);
+  photo = Object.assign(document.createElement('canvas'), { width: 240, height: 280 });
+  photo.getContext('2d').drawImage(im, (240 - im.width * k) * .5, (280 - im.height * k) * .35, im.width * k, im.height * k);
+  while (sim.page() !== 0) sim.step(0, 0, 1, 0, 1);
+};
 function show() {
   sim.draw();
-  bigCtx.putImageData(new ImageData(new Uint8ClampedArray(sim.memory.buffer, sim.bigPixels(), 120 * 140 * 4).slice(), 120, 140), 0, 0);
+  if (photo && sim.page() === 0) bigCtx.drawImage(photo, 0, 0);
+  else {
+    tmp.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(sim.memory.buffer, sim.bigPixels(), 120 * 140 * 4).slice(), 120, 140), 0, 0);
+    bigCtx.imageSmoothingEnabled = false;
+    bigCtx.drawImage(tmp, 0, 0, 240, 280);
+  }
   const s = new Uint8Array(sim.memory.buffer, sim.smallPixels(), 128 * 64), im = smallCtx.createImageData(128, 64);
   // many of these little screens have a yellow strip on top and blue below
   for (let i = 0; i < s.length; i++) im.data.set(s[i] ? (i < 128 * 16 ? [255, 214, 70, 255] : [120, 214, 255, 255]) : [7, 7, 11, 255], i * 4);

@@ -17,9 +17,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 IMAGES = os.path.join(HERE, "..", "docs", "images")
 
 # ---------------- measurements you may need to change ----------------
-BOARD = (80.0, 60.0, 1.6)            # perfboard
+BOARD = (70.0, 50.0, 1.6)            # perfboard, 7 x 5 cm
 BOARD_HOLE = 2.5                     # its corner holes, distance from both edges
-GRID = (5.71, 3.33, 2.54)            # first hole x, first hole y, spacing (28 x 22 holes)
+COLS, ROWS = 24, 18                  # its small holes
+GRID = (5.79, 3.41, 2.54)            # first hole x, first hole y, spacing
 TFT = (31.5, 39.0)                   # 1.69" module
 TFT_WINDOW = (28.4, 33.0)            # the picture is 27.97 x 32.63
 TFT_DY = 0.0                         # picture centre compared to the module centre
@@ -28,10 +29,9 @@ OLED_WINDOW = (23.0, 12.0)           # the picture is 21.74 x 10.86
 OLED_DY = 1.0
 XIAO = (21.0, 17.8, 1.2)
 MPU = (16.0, 21.0, 1.2)
-BATTERY = (30.0, 41.0, 5.0)          # 503040 cell including its small protection board
-NAME = "SAIKRISH"                    # cut into the front, "" for none
+BATTERY = (25.0, 37.0, 5.0)          # 502535 cell including its small protection board
 BUTTON_H = 9.0                       # 6x6 button, total height
-WALL, GAP, RADIUS = 1.6, 0.4, 5.0    # case wall, space around the board, corner radius
+WALL, GAP, RADIUS = 1.6, 0.4, 4.0    # case wall, space around the board, corner radius
 INNER = 1.2                          # inside corners, small so the square board fits
 
 
@@ -43,27 +43,27 @@ def hole(col, row):
 # ---------------- depths ----------------
 FRONT_Z = 7.5                        # front of the perfboard
 BACK_Z = FRONT_Z + BOARD[2]          # back of the perfboard
-LID_Z = 16.5                         # inside of the back cover
+LID_Z = BACK_Z + 5.9                 # inside of the back cover
 DEPTH = LID_Z + WALL
 PIN_GAP = 2.5                        # black plastic of the pin headers
+SCREW = 12.0                         # M2 x 12
 
 # ---------------- layout ----------------
 X0, X1 = -GAP - WALL, BOARD[0] + GAP + WALL
 Y0, Y1 = -GAP - WALL, BOARD[1] + GAP + WALL
-TFT_PINS = [hole(c, 17) for c in range(1, 9)]
+TFT_PINS = [hole(c, 15) for c in range(1, 9)]
 OLED_PINS = [hole(c, 17) for c in range(15, 19)]
-TFT_C = (hole(4.5, 0)[0], hole(0, 17)[1] + 1.8 - TFT[1] / 2)
+TFT_C = (hole(4.5, 0)[0], hole(0, 15)[1] + 1.8 - TFT[1] / 2)
 OLED_C = (hole(16.5, 0)[0], hole(0, 17)[1] + 1.7 - OLED[1] / 2)
-BUTTONS = {"PAGE": hole(13.5, 4), "POKE": hole(17.5, 4)}
-XIAO_C = hole(24, 4)                 # on the back, USB towards the right edge
-XIAO_PINS = [hole(c, r) for r in (1, 7) for c in range(21, 28)]
-MPU_PINS = [hole(27, r) for r in range(12, 20)]      # on the back
-MPU_C = (hole(27, 0)[0] + 1.3 - MPU[0] / 2, hole(0, 15.5)[1])
-BAT_C = (20.1, 23.6)                 # on the back, behind the big screen
-SWITCH_C = hole(15, 20)              # on the back, above the small screen
-SWITCH_PINS = [hole(c, 20) for c in (14, 15, 16)]
+BUTTONS = {"NEXT": hole(12.5, 5), "PUSH": hole(12.5, 1)}
+XIAO_C = hole(19, 3)                 # on the front, USB towards the right edge
+XIAO_PINS = [hole(c, r) for r in (0, 6) for c in range(16, 23)]
+MPU_PINS = [hole(22, r) for r in range(8, 16)]       # on the back
+MPU_C = (hole(22, 0)[0] + 1.3 - MPU[0] / 2, hole(0, 11.5)[1])
+BAT_C = (18.2, 21.2)                 # on the back, behind the big screen
+SWITCH_C = hole(10, 17)              # on the back, at the top
+SWITCH_PINS = [hole(c, 17) for c in (9, 10, 11)]
 POSTS = [(x, y) for x in (BOARD_HOLE, BOARD[0] - BOARD_HOLE) for y in (BOARD_HOLE, BOARD[1] - BOARD_HOLE)]
-EMBLEM = (70.0, 14.0)
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -90,46 +90,42 @@ def window(c, size, r):
     return slope.union(slab(c, size, 0.5, WALL + 1).edges("|Z").fillet(r))
 
 
-def usb_cut():
-    # big enough for the plastic end of the cable to go in
-    y, z = XIAO_C[1], BACK_Z + PIN_GAP + XIAO[2] + 1.6
-    return box(78.4, X1 + 1, y - 6.4, y + 6.4, z - 3.7, DEPTH + 1)
+def labels():
+    """The words next to the buttons."""
+    t = [cq.Workplane("XY").text(n, 2.6, 0.5, font="Arial", kind="bold").translate((p[0], p[1] + 4.6, -0.01)) for n, p in BUTTONS.items()]
+    return t[0].add(t[1])
 
 
 def front():
     s = box(X0, X1, Y0, Y1, 0, LID_Z).edges("|Z").fillet(RADIUS)
-    tab = box(28, 52, Y1 - 6, Y1 + 8, 0, 5).edges("|Z").fillet(3)
+    tab = box(23, 47, Y1 - 6, Y1 + 8, 0, 5).edges("|Z").fillet(3)
     s = s.union(tab)
     s = s.faces("<Z").edges().chamfer(0.6)
     s = s.cut(box(X0 + WALL, X1 - WALL, Y0 + WALL, Y1 - WALL, WALL, LID_Z + 1).edges("|Z").fillet(INNER))
-    s = s.cut(box(33, 47, Y1 + 2.2, Y1 + 5.8, -1, 6).edges("|Z").fillet(1.7))     # lanyard slot
+    s = s.cut(box(28, 42, Y1 + 2.2, Y1 + 5.8, -1, 6).edges("|Z").fillet(1.7))     # lanyard slot
     for p in POSTS:
-        s = s.union(cyl(p, 2.5, WALL - 0.5, FRONT_Z)).cut(cyl(p, 0.8, 2.2, FRONT_Z + 1))
+        s = s.union(cyl(p, 2.4, WALL - 0.5, FRONT_Z)).cut(cyl(p, 0.8, 2.2, FRONT_Z + 1))
+    s = s.cut(slab(TFT_C, (TFT[0] + 0.5, TFT[1] + 0.5), WALL, FRONT_Z + 1))       # the lower post gives way to the big screen
     s = s.cut(window((TFT_C[0], TFT_C[1] + TFT_DY), TFT_WINDOW, 4.0))
     s = s.cut(window((OLED_C[0], OLED_C[1] + OLED_DY), OLED_WINDOW, 0.8))
-    for name, p in BUTTONS.items():
+    s = s.cut(slab(XIAO_C, (XIAO[0] + 0.8, XIAO[1] + 0.6), -1, WALL + 1).edges("|Z").fillet(1.5))   # the XIAO looks out of the front
+    for p in BUTTONS.values():
         s = s.cut(cyl(p, 2.1, -1, WALL + 1))
-        s = s.cut(cq.Workplane("XY").text(name, 2.6, 0.5, font="Arial", kind="bold").translate((p[0], p[1] - 4.8, -0.01)))
-    if NAME:
-        s = s.cut(cq.Workplane("XY").text(NAME, 7, 0.5, font="Arial", kind="bold").translate((40, 53.5, -0.01)))
-    # Blob's face, cut 0.5 mm deep
-    ex, ey = EMBLEM
-    ring = cyl(EMBLEM, 6.6, -0.01, 0.5).cut(cyl(EMBLEM, 5.8, -1, 1))
-    eyes = box(ex - 2.9, ex - 1.5, ey - 0.4, ey + 2.2, -0.01, 0.5).union(box(ex + 1.5, ex + 2.9, ey - 0.4, ey + 2.2, -0.01, 0.5))
-    mouth = cyl((ex, ey - 1.2), 2.0, -0.01, 0.5).cut(cyl((ex, ey - 1.2), 1.3, -1, 1)).cut(box(ex - 3, ex + 3, ey - 1.2, ey + 3, -1, 1))
-    s = s.cut(ring).cut(eyes).cut(mouth)
-    return s.cut(usb_cut())
+    for t in labels().solids().vals():
+        s = s.cut(cq.Workplane(t))
+    # opening for the plastic end of the USB cable
+    y, z = XIAO_C[1], FRONT_Z - PIN_GAP - XIAO[2] - 1.6
+    return s.cut(box(XIAO_C[0] + 10, X1 + 1, y - 6.1, y + 6.1, -1, z + 3.6))
 
 
 def back():
     s = box(X0, X1, Y0, Y1, LID_Z, DEPTH).edges("|Z").fillet(RADIUS).faces(">Z").edges().chamfer(0.6)
     # a thin rim keeps the cover in line with the front
     rim = box(X0 + WALL + 0.15, X1 - WALL - 0.15, Y0 + WALL + 0.15, Y1 - WALL - 0.15, LID_Z - 1.2, LID_Z + 0.2).edges("|Z").fillet(INNER)
-    s = s.union(rim.cut(box(1.0, 79.0, 1.0, 59.0, LID_Z - 2, LID_Z + 1).edges("|Z").fillet(2)))
+    s = s.union(rim.cut(box(1.0, BOARD[0] - 1, 1.0, BOARD[1] - 1, LID_Z - 2, LID_Z + 1).edges("|Z").fillet(2)))
     for p in POSTS:      # posts press on the board, so four screws hold everything
         s = s.union(cyl(p, 2.4, BACK_Z, LID_Z + 0.5)).cut(cyl(p, 1.15, BACK_Z - 1, DEPTH + 1)).cut(cyl(p, 2.1, DEPTH - 1.2, DEPTH + 1))
-    s = s.cut(slab(SWITCH_C, (8.0, 4.4), LID_Z - 2, DEPTH + 1).edges("|Z").fillet(1.2))
-    return s.cut(usb_cut())
+    return s.cut(slab(SWITCH_C, (8.0, 4.4), LID_Z - 2, DEPTH + 1).edges("|Z").fillet(1.2))
 
 
 # ---------------- simplified electronics, typical sizes ----------------
@@ -151,8 +147,8 @@ def electronics():
     add = lambda n, s, c: parts.append((n, s, c))
     black, gold, metal = (0.09, 0.09, 0.1), (0.83, 0.68, 0.25), (0.75, 0.76, 0.78)
 
-    pcb = slab((40, 30), BOARD[:2], FRONT_Z, BACK_Z)
-    pcb = drill(pcb, [hole(c, r) for c in range(28) for r in range(22)], FRONT_Z - 1, BACK_Z + 1)
+    pcb = box(0, BOARD[0], 0, BOARD[1], FRONT_Z, BACK_Z)
+    pcb = drill(pcb, [hole(c, r) for c in range(COLS) for r in range(ROWS)], FRONT_Z - 1, BACK_Z + 1)
     for p in POSTS:
         pcb = pcb.cut(cyl(p, 1.15, FRONT_Z - 1, BACK_Z + 1))
     add("perfboard", pcb, (0.1, 0.42, 0.25))
@@ -173,29 +169,29 @@ def electronics():
     header("oled", OLED_PINS, z, FRONT_Z, z - 1.6, BACK_Z + 1)
     for p in BUTTONS.values():
         add("button_body", slab(p, (6, 6), FRONT_Z - 3.5, FRONT_Z), black)
-        add("button_stem", cyl(p, 1.75, FRONT_Z - BUTTON_H, FRONT_Z - 3.5), (0.92, 0.42, 0.3))
+        add("button_stem", cyl(p, 1.75, FRONT_Z - BUTTON_H, FRONT_Z - 3.5), (0.37, 0.9, 0.69))
+
+    z = FRONT_Z - PIN_GAP
+    add("xiao_board", drill(slab(XIAO_C, XIAO[:2], z - XIAO[2], z).edges("|Z").fillet(1.5), XIAO_PINS, z - 3, z + 1), (0.12, 0.12, 0.14))
+    cx, cy = XIAO_C
+    add("xiao_shield", box(cx - 9.6, cx + 2.2, cy - 5.6, cy + 5.6, z - XIAO[2] - 1.9, z - XIAO[2]), metal)
+    add("xiao_usb", box(cx + 4.6, cx + 12.0, cy - 4.5, cy + 4.5, z - XIAO[2] - 3.2, z - XIAO[2]).edges("|X").fillet(1.2), metal)
+    for r in (0, 1):
+        header("xiao", XIAO_PINS[r * 7:r * 7 + 7], z, FRONT_Z, z - XIAO[2] - 0.5, BACK_Z + 1)
 
     # back side
     z = BACK_Z + PIN_GAP
-    add("xiao_board", drill(slab(XIAO_C, XIAO[:2], z, z + XIAO[2]).edges("|Z").fillet(1.5), XIAO_PINS, z - 1, z + 3), (0.09, 0.09, 0.11))
-    z += XIAO[2]
-    cx, cy = XIAO_C
-    add("xiao_shield", box(cx - 9.6, cx + 2.2, cy - 5.6, cy + 5.6, z, z + 1.9), metal)
-    add("xiao_usb", box(cx + 4.6, cx + 12.0, cy - 4.5, cy + 4.5, z, z + 3.2).edges("|X").fillet(1.2), metal)
-    z = BACK_Z + PIN_GAP
-    for r in (0, 1):
-        header("xiao", XIAO_PINS[r * 7:r * 7 + 7], BACK_Z, z, FRONT_Z - 1, z + XIAO[2] + 0.5)
     add("mpu_board", drill(slab(MPU_C, MPU[:2], z, z + MPU[2]), MPU_PINS, z - 1, z + 3), (0.12, 0.3, 0.62))
     add("mpu_chip", slab(MPU_C, (4, 4), z + MPU[2], z + MPU[2] + 0.9), black)
     header("mpu", MPU_PINS, BACK_Z, z, FRONT_Z - 1, z + MPU[2] + 0.5)
     add("battery", slab(BAT_C, BATTERY[:2], BACK_Z + 0.6, BACK_Z + 0.6 + BATTERY[2]).edges("|Y").fillet(1.6), (0.72, 0.74, 0.78))
-    add("battery_tape", slab(BAT_C, (24, 34), BACK_Z, BACK_Z + 0.6), (0.95, 0.93, 0.85))
+    add("battery_tape", slab(BAT_C, (20, 30), BACK_Z, BACK_Z + 0.6), (0.95, 0.93, 0.85))
     add("switch_body", slab(SWITCH_C, (8.6, 3.6), BACK_Z, BACK_Z + 3.5), metal)
-    add("switch_lever", slab((SWITCH_C[0] - 1.0, SWITCH_C[1]), (1.6, 1.6), BACK_Z + 3.5, BACK_Z + 7.5), black)
+    add("switch_lever", slab((SWITCH_C[0] - 1.0, SWITCH_C[1]), (1.6, 1.6), BACK_Z + 3.5, BACK_Z + 6.5), black)
     add("switch_pins", pins(SWITCH_PINS, FRONT_Z - 1, BACK_Z, 0.5), gold)
-    for p in POSTS:      # M2 x 14
+    for p in POSTS:
         top = DEPTH - 1.2
-        add("screw", cyl(p, 0.78, top - 14, top).union(cyl(p, 1.9, top, top + 1.1)), (0.3, 0.3, 0.33))
+        add("screw", cyl(p, 0.78, top - SCREW, top).union(cyl(p, 1.9, top, top + 1.1)), (0.3, 0.3, 0.33))
     return parts
 
 
@@ -216,10 +212,10 @@ def check(parts):
 
 
 # ---------------- renders ----------------
-def render(parts, out, eye, offsets=None, size=(1500, 1000), zoom=1.0, up=(0, 1, 0), shift=(0, 0)):
+def render(parts, out, eye, offsets=None, size=(1500, 1000), zoom=1.0, up=(0, 1, 0), shift=(0, 0), screen="photo"):
     import vtk
     ren = vtk.vtkRenderer()
-    ren.SetBackground(0.957, 0.914, 0.847)
+    ren.SetBackground(0.23, 0.245, 0.28)
     move = lambda name: (offsets or {}).get(name, (offsets or {}).get(name.split("_")[0], 0))
     for name, shape, colour in parts:
         dz = move(name)
@@ -235,12 +231,12 @@ def render(parts, out, eye, offsets=None, size=(1500, 1000), zoom=1.0, up=(0, 1,
         nm = vtk.vtkPolyDataNormals(); nm.SetInputData(pd); nm.SplittingOn(); nm.SetFeatureAngle(30); nm.ConsistencyOff()
         mp = vtk.vtkPolyDataMapper(); mp.SetInputConnection(nm.GetOutputPort())
         a = vtk.vtkActor(); a.SetMapper(mp); a.GetProperty().SetColor(*colour)
-        a.GetProperty().SetAmbient(0.3); a.GetProperty().SetDiffuse(0.62); a.GetProperty().SetSpecular(0.1)
+        a.GetProperty().SetAmbient(0.3); a.GetProperty().SetDiffuse(0.62); a.GetProperty().SetSpecular(0.25); a.GetProperty().SetSpecularPower(18)
         ren.AddActor(a)
     # the pictures on the two screens
     for tex, part, c, (w, h), z in (
-            ("tex-big.png", "tft_glass", (TFT_C[0], TFT_C[1] + TFT_DY), (27.97, 32.63), FRONT_Z - PIN_GAP - 3.3),
-            ("tex-small.png", "oled_glass", (OLED_C[0], OLED_C[1] + OLED_DY), (21.74, 10.86), FRONT_Z - PIN_GAP - 2.7)):
+            (f"big-{screen}.png", "tft_glass", (TFT_C[0], TFT_C[1] + TFT_DY), (27.97, 32.63), FRONT_Z - PIN_GAP - 3.3),
+            (f"small-{screen}.png", "oled_glass", (OLED_C[0], OLED_C[1] + OLED_DY), (21.74, 10.86), FRONT_Z - PIN_GAP - 2.7)):
         shot = os.path.join(HERE, "textures", tex)
         if not os.path.exists(shot):
             continue
@@ -252,7 +248,7 @@ def render(parts, out, eye, offsets=None, size=(1500, 1000), zoom=1.0, up=(0, 1,
         mp = vtk.vtkPolyDataMapper(); mp.SetInputConnection(pl.GetOutputPort())
         a = vtk.vtkActor(); a.SetMapper(mp); a.SetTexture(tx); a.GetProperty().LightingOff(); a.GetProperty().BackfaceCullingOff()
         ren.AddActor(a)
-    cam = ren.GetActiveCamera(); cam.SetPosition(*eye); cam.SetFocalPoint(40, 32, 9); cam.SetViewUp(*up); cam.SetViewAngle(20)
+    cam = ren.GetActiveCamera(); cam.SetPosition(*eye); cam.SetFocalPoint(BOARD[0] / 2, 27, 8); cam.SetViewUp(*up); cam.SetViewAngle(20)
     cam.SetWindowCenter(*shift)
     ren.ResetCamera(); cam.Zoom(1.4 * zoom); ren.ResetCameraClippingRange()
     win = vtk.vtkRenderWindow(); win.SetOffScreenRendering(1); win.SetMultiSamples(8); win.SetSize(*size); win.AddRenderer(ren); win.Render()
@@ -262,8 +258,8 @@ def render(parts, out, eye, offsets=None, size=(1500, 1000), zoom=1.0, up=(0, 1,
 
 
 if __name__ == "__main__":
-    mint, cream = (0.44, 0.84, 0.7), (0.98, 0.94, 0.85)
-    parts = [(n, place(s), c) for n, s, c in [("front", front(), mint), ("back", back(), cream)] + electronics()]
+    black = (0.085, 0.09, 0.105)
+    parts = [(n, place(s), c) for n, s, c in [("front", front(), black), ("back", back(), black)] + electronics()]
     f, b = parts[0][1], parts[1][1]
     print("overlaps:", check(parts) or "none")
     print("case pieces are single solids:", f.solids().size() == 1, b.solids().size() == 1)
@@ -282,8 +278,10 @@ if __name__ == "__main__":
         asm.add(s, name=f"{n}_{i}", color=cq.Color(*c))
     asm.export(os.path.join(HERE, "step", "id_card_assembly.step"))
 
+    parts.append(("front_paint", place(labels()), (0.92, 0.93, 0.95)))   # white paint in the letters
     render(parts, "render-front.png", (95, 75, -300), zoom=0.95)
+    render(parts, "render-blob.png", (-60, 70, -300), zoom=0.95, screen="whee")
     render(parts, "render-back.png", (-20, 90, 320), zoom=0.95)
-    render(parts, "render-exploded.png", (330, 170, -330), {"front": -95, "tft": -38, "oled": -38, "button": -22, "xiao": 34, "mpu": 34,
-           "battery": 34, "switch": 34, "back": 78, "screw": 108}, size=(1800, 1000), zoom=1.2, shift=(0.17, -0.16))
+    render(parts, "render-exploded.png", (330, 170, -330), {"front": -90, "tft": -38, "oled": -38, "xiao": -38, "button": -22, "mpu": 34,
+           "battery": 34, "switch": 34, "back": 74, "screw": 100}, size=(1800, 1000), zoom=1.2, shift=(0.17, -0.16))
     render([p for p in parts if p[0] not in ("back", "screw")], "render-inside.png", (-20, 110, 320), zoom=0.95)

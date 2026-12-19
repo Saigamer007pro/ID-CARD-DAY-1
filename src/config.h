@@ -4,9 +4,6 @@
 // ---------------- What the card says (capital letters look best) ----------------
 #define CARD_NAME   "SAIKRISH"
 #define CARD_ROLE   "I BUILD GADGETS"
-#define CARD_TITLE  "MAKER PASS"
-#define CARD_NUMBER "NO. 001"
-#define CARD_ISSUED "DEC 2026"
 #define CARD_LINK_LABEL "GITHUB"
 // After changing the link, run:  python tools/gen_qr.py
 #define CARD_LINK   "https://github.com/Saigamer007pro"
@@ -20,8 +17,8 @@
 #define PIN_TFT_BL   4    // D3
 #define PIN_I2C_SDA  5    // D4, the small screen and the tilt sensor share these two
 #define PIN_I2C_SCL  6    // D5
-#define PIN_BTN_PAGE 8    // D9, must be GPIO 0-21 so it can wake the card up
-#define PIN_BTN_POKE 44   // D7
+#define PIN_BTN_NEXT 8    // D9, NEXT button, must be GPIO 0-21 so it can wake the card up
+#define PIN_BTN_PUSH 44   // D7, PUSH button
 
 // ---------------- Hardware ----------------
 #define TFT_SPI_FREQ 40000000
