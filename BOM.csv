@@ -1,17 +1,21 @@
-Item,Part,Qty,Unit price (USD),Total (USD),Link,Notes
-1,Seeed Studio XIAO ESP32-S3 (not the Sense version),1,8.00,8.00,https://www.seeedstudio.com/XIAO-ESP32S3-p-5627.html,Charges the battery too; comes with loose pins to solder on
-2,1.69in colour screen; ST7789; 240x280; SPI; 8 pins,1,3.00,3.00,https://www.aliexpress.com/item/1005003762571358.html,Board about 31.5 x 39 mm; pins on a short side
-3,0.96in OLED; SSD1306; 128x64; I2C; 4 pins,1,2.00,2.00,https://www.aliexpress.com/w/wholesale-0.96-oled-ssd1306-i2c-4pin.html,Board about 27.3 x 27.8 mm; yellow-blue looks best
-4,MPU6050 tilt sensor (GY-521 board),1,2.00,2.00,https://www.aliexpress.com/w/wholesale-gy-521-mpu6050.html,
-5,LiPo battery 502535; 3.7 V; about 400 mAh; with protection board,1,4.00,4.00,https://www.aliexpress.com/w/wholesale-502535-3.7v-protection.html,5 x 25 x 35 mm; many sellers can't ship batteries so check local shops too
-6,Perfboard 5 x 7 cm; double sided,1,1.00,1.00,https://www.aliexpress.com/w/wholesale-5x7cm-perfboard-double-sided.html,24 x 18 holes
-7,Push button 6 x 6 x 9 mm,2,0.10,0.20,https://www.aliexpress.com/w/wholesale-6x6x9mm-tactile-switch.html,9 mm total height
-8,Slide switch SS12D00 with 3 mm lever,1,0.20,0.20,https://www.aliexpress.com/w/wholesale-ss12d00g3-slide-switch.html,
-9,Thin insulated wire (30 AWG),1,2.00,2.00,https://www.aliexpress.com/w/wholesale-30awg-wrapping-wire.html,
-10,M2 x 12 mm screws,4,0.10,0.40,https://www.aliexpress.com/w/wholesale-m2-12mm-self-tapping-screw.html,Self-tapping; round heads up to 3.8 mm wide
-11,Double-sided foam tape,1,0.50,0.50,,Holds the battery
-12,Lanyard,1,1.00,1.00,https://www.aliexpress.com/w/wholesale-lanyard-id-card.html,
-13,3D-printed case (2 parts),1,1.00,1.00,,Filament estimate; about 20 g
-14,Clear plastic sheet 24 x 21 mm; 0.5 mm thick,1,0.00,0.00,,Covers the XIAO; cut it from clear packaging
-15,Shipping,1,10.00,10.00,,Estimate
-,Total including shipping,,,35.30,,All prices are estimates from Dec 19 2026 and change with the order
+Item,Part,Qty,Price (AED),Price (USD),Link,Notes
+1,Seeed Studio XIAO ESP32-S3 (not the Sense version),1,31.03,8.45,https://www.aliexpress.com/item/1005006987905528.html,Option: 1pc. Charges the battery too
+2,1.69in colour screen; ST7789; 240x280; SPI; 8 pins,1,12.22,3.33,https://www.aliexpress.com/item/1005003762571358.html,Option: LCD Module. Board about 31.5 x 39 mm
+3,0.96in OLED; SSD1315 (works like SSD1306); 128x64; I2C; 4 pins,1,11.61,3.16,https://www.aliexpress.com/item/1005005970901119.html,Option: SSD1315 Y B (yellow-blue)
+4,GY-521 MPU6050 tilt sensor,1,4.35,1.18,https://www.aliexpress.com/item/1005007169577953.html,Comes with loose pins
+5,Perfboard 5 x 7 cm; double sided,1,4.77,1.30,https://www.aliexpress.com/item/32888856392.html,24 x 18 holes
+6,Push button 6 x 6 x 9 mm,2 (pack of 50),7.53,2.05,https://www.aliexpress.com/item/1005002487399422.html,Option: 6x6x9mm. One-time offer price
+7,Slide switch SS12D00G3; 3 mm handle,1 (pack of 20),10.43,2.84,https://www.aliexpress.com/w/wholesale-SS12D00G3.html,Option: SS12D00G3 (3MM). Sold by Hui Li Long
+8,Thin insulated wire; 30 AWG,1 (10 x 3 m),10.40,2.83,https://www.aliexpress.com/item/32985143672.html,
+9,M2 x 12 mm round head self-tapping screws,4 (pack of 100),7.68,2.09,https://www.aliexpress.com/item/1005002306042593.html,Option: 100pcs M2/12mm
+10,Male header pins; 2.54 mm; 1 x 40,14 pins (10 strips),6.81,1.85,https://www.aliexpress.com/item/32973181162.html,For the XIAO; not needed if yours comes with pins
+11,Swivel hooks,1 (3 sets),7.02,1.91,,Option: Black/3sets. Clips the card to the neck strap
+12,USB-A to USB-C data cable; 1 m,1,16.80,4.57,https://www.aliexpress.com/item/1005006167565080.html,Not needed if you already have one that carries data
+13,AliExpress shipping,1,36.86,10.04,,24.03 for the XIAO and 12.83 for the big screen; the rest ships free
+,AliExpress cart,,167.51,45.61,,From the cart on Dec 19 2026
+14,LiPo battery 502535; 3.7 V; about 400 mAh; with protection board (PCM),1,67.00,18.24,https://www.amazon.ae/s?k=502535+battery,Estimate. Amazon.ae; 5 x 25 x 37 mm
+15,Battery delivery,1,33.00,8.99,,Estimate
+16,Neck strap,1,3.67,1.00,,Estimate
+17,3D-printed case (2 parts),1,3.67,1.00,,Filament estimate; about 20 g
+18,Clear plastic sheet 24 x 21 mm; 0.5 mm thick,1,0.00,0.00,,Cut it from clear packaging
+,Estimated total,,274.85,74.84,,1 USD = 3.6725 AED

@@ -93,28 +93,32 @@ Strangers can read this card, so don't put an address, phone number or school on
 
 ## Bill of materials
 
-Also in [BOM.csv](BOM.csv) with notes. Nothing has been ordered yet, so **all prices are estimates**. Links marked "search" open a list of sellers.
+The AliExpress prices are from the cart on December 19, 2026. The battery, neck strap and case are **estimates**. Nothing has been ordered yet. Notes on which option to pick are in [BOM.csv](BOM.csv).
 
-| # | Part | Qty | Price | Link |
-|---|------|-----|-------|------|
-| 1 | Seeed XIAO ESP32-S3 (not the Sense version) | 1 | $8.00 | [Seeed](https://www.seeedstudio.com/XIAO-ESP32S3-p-5627.html) |
-| 2 | 1.69" colour screen, ST7789, 240x280, 8 pins | 1 | $3.00 | [AliExpress](https://www.aliexpress.com/item/1005003762571358.html) |
-| 3 | 0.96" OLED, SSD1306, I2C, 4 pins | 1 | $2.00 | [search](https://www.aliexpress.com/w/wholesale-0.96-oled-ssd1306-i2c-4pin.html) |
-| 4 | MPU6050 tilt sensor (GY-521) | 1 | $2.00 | [search](https://www.aliexpress.com/w/wholesale-gy-521-mpu6050.html) |
-| 5 | LiPo battery 502535, about 400 mAh, **with protection** | 1 | $4.00 | [search](https://www.aliexpress.com/w/wholesale-502535-3.7v-protection.html) |
-| 6 | Perfboard, 5 x 7 cm, double sided | 1 | $1.00 | [search](https://www.aliexpress.com/w/wholesale-5x7cm-perfboard-double-sided.html) |
-| 7 | Push button, 6 x 6 x 9 mm | 2 | $0.20 | [search](https://www.aliexpress.com/w/wholesale-6x6x9mm-tactile-switch.html) |
-| 8 | Slide switch SS12D00, 3 mm lever | 1 | $0.20 | [search](https://www.aliexpress.com/w/wholesale-ss12d00g3-slide-switch.html) |
-| 9 | Thin insulated wire, 30 AWG | 1 | $2.00 | [search](https://www.aliexpress.com/w/wholesale-30awg-wrapping-wire.html) |
-| 10 | M2 x 12 mm self-tapping screws | 4 | $0.40 | [search](https://www.aliexpress.com/w/wholesale-m2-12mm-self-tapping-screw.html) |
-| 11 | Double-sided foam tape | 1 | $0.50 | |
-| 12 | Lanyard | 1 | $1.00 | [search](https://www.aliexpress.com/w/wholesale-lanyard-id-card.html) |
-| 13 | 3D-printed case, about 20 g | 1 | $1.00 | printed from `hardware/stl/` |
-| 14 | Clear plastic, 24 x 21 mm, 0.5 mm thick | 1 | $0.00 | cut from clear packaging |
-| 15 | Shipping | 1 | $10.00 | |
-| | **Total including shipping** | | **$35.30** | |
+| # | Part | Needed | AED | USD | Link |
+|---|------|--------|-----|-----|------|
+| 1 | Seeed Studio XIAO ESP32-S3 (not the Sense version) | 1 | 31.03 | $8.45 | [AliExpress](https://www.aliexpress.com/item/1005006987905528.html) |
+| 2 | 1.69" colour screen, ST7789, 240x280, SPI, 8 pins | 1 | 12.22 | $3.33 | [AliExpress](https://www.aliexpress.com/item/1005003762571358.html) |
+| 3 | 0.96" OLED, SSD1315 (works like SSD1306), 128x64, I2C, 4 pins | 1 | 11.61 | $3.16 | [AliExpress](https://www.aliexpress.com/item/1005005970901119.html) |
+| 4 | GY-521 MPU6050 tilt sensor | 1 | 4.35 | $1.18 | [AliExpress](https://www.aliexpress.com/item/1005007169577953.html) |
+| 5 | Perfboard 5 x 7 cm, double sided | 1 | 4.77 | $1.30 | [AliExpress](https://www.aliexpress.com/item/32888856392.html) |
+| 6 | Push button 6 x 6 x 9 mm | 2 (pack of 50) | 7.53 | $2.05 | [AliExpress](https://www.aliexpress.com/item/1005002487399422.html) |
+| 7 | Slide switch SS12D00G3, 3 mm handle | 1 (pack of 20) | 10.43 | $2.84 | [search](https://www.aliexpress.com/w/wholesale-SS12D00G3.html) |
+| 8 | Thin insulated wire, 30 AWG | 1 (10 x 3 m) | 10.40 | $2.83 | [AliExpress](https://www.aliexpress.com/item/32985143672.html) |
+| 9 | M2 x 12 mm round head self-tapping screws | 4 (pack of 100) | 7.68 | $2.09 | [AliExpress](https://www.aliexpress.com/item/1005002306042593.html) |
+| 10 | Male header pins, 2.54 mm, 1 x 40 | 14 pins (10 strips) | 6.81 | $1.85 | [AliExpress](https://www.aliexpress.com/item/32973181162.html) |
+| 11 | Swivel hooks | 1 (3 sets) | 7.02 | $1.91 |  |
+| 12 | USB-A to USB-C data cable, 1 m | 1 | 16.80 | $4.57 | [AliExpress](https://www.aliexpress.com/item/1005006167565080.html) |
+| 13 | AliExpress shipping | 1 | 36.86 | $10.04 |  |
+| | **AliExpress cart** | | **167.51** | **$45.61** | |
+| 14 | LiPo battery 502535, 3.7 V, about 400 mAh, with protection board (PCM) | 1 | 67.00 | $18.24 | [search](https://www.amazon.ae/s?k=502535+battery) |
+| 15 | Battery delivery | 1 | 33.00 | $8.99 |  |
+| 16 | Neck strap | 1 | 3.67 | $1.00 |  |
+| 17 | 3D-printed case (2 parts) | 1 | 3.67 | $1.00 |  |
+| 18 | Clear plastic sheet 24 x 21 mm, 0.5 mm thick | 1 | 0.00 | $0.00 |  |
+| | **Estimated total** | | **274.85** | **$74.84** | |
 
-You also need a USB-C cable, a soldering iron, solder, and thin clear tape or clear glue for the window.
+You also need a soldering iron, solder, a multimeter, a breadboard with jumper wires for testing, and thin double-sided tape (0.5 mm or less) for the battery and the clear window.
 
 ## Wiring
 
@@ -155,7 +159,7 @@ There is no custom circuit board. Everything sits on a normal perfboard and is j
 4. Cut every pin short on both sides. They need to be under 1.5 mm where another part sits on top.
 5. Join the pins with thin wire, following the wiring table.
 6. Check with a multimeter that 3V3 and GND aren't connected to each other, and neither are BAT+ and BAT-.
-7. Cover the area under the battery with tape, then stick the battery on with foam tape. Nothing sharp may touch it.
+7. Cover the area under the battery with tape, then stick the battery on with thin double-sided tape, 0.5 mm or less. Thick foam tape would squash the battery when you close the case. Nothing sharp may touch it.
 8. With the switch off, connect the battery: black to BAT-, red to the switch.
 9. Put the board in the front of the case, close the back and put in the four screws. They go through the board and hold everything.
 10. Cut the clear plastic to 24 x 21 mm and stick it over the XIAO opening with thin clear double-sided tape or clear craft glue. Keep the glue on the edges, and don't let the plastic stick out past the end of the USB port, or the cable won't go in. Super glue can turn clear plastic cloudy.
