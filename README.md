@@ -110,10 +110,11 @@ Also in [BOM.csv](BOM.csv) with notes. Nothing has been ordered yet, so **all pr
 | 11 | Double-sided foam tape | 1 | $0.50 | |
 | 12 | Lanyard | 1 | $1.00 | [search](https://www.aliexpress.com/w/wholesale-lanyard-id-card.html) |
 | 13 | 3D-printed case, about 20 g | 1 | $1.00 | printed from `hardware/stl/` |
-| 14 | Shipping | 1 | $10.00 | |
+| 14 | Clear plastic, 24 x 21 mm, 0.5 mm thick | 1 | $0.00 | cut from clear packaging |
+| 15 | Shipping | 1 | $10.00 | |
 | | **Total including shipping** | | **$35.30** | |
 
-You also need a USB-C cable, a soldering iron and solder.
+You also need a USB-C cable, a soldering iron, solder, and thin clear tape or clear glue for the window.
 
 ## Wiring
 
@@ -157,6 +158,7 @@ There is no custom circuit board. Everything sits on a normal perfboard and is j
 7. Cover the area under the battery with tape, then stick the battery on with foam tape. Nothing sharp may touch it.
 8. With the switch off, connect the battery: black to BAT-, red to the switch.
 9. Put the board in the front of the case, close the back and put in the four screws. They go through the board and hold everything.
+10. Cut the clear plastic to 24 x 21 mm and stick it over the XIAO opening with thin clear double-sided tape or clear craft glue. Keep the glue on the edges, and don't let the plastic stick out past the end of the USB port, or the cable won't go in. Super glue can turn clear plastic cloudy.
 
 ### Battery safety
 
@@ -171,14 +173,16 @@ There is no custom circuit board. Everything sits on a normal perfboard and is j
 |---|---|
 | ![back](docs/images/render-back.png) | ![inside](docs/images/render-inside.png) |
 
-The card is 74 x 54 x 16.6 mm, plus the loop for the lanyard. It prints in two parts and shouldn't need supports:
+The card is 74 x 54 x 16.6 mm, plus the loop for the lanyard and 0.5 mm for the clear cover. It prints in two parts and shouldn't need supports:
 
 | File | What it has |
 |---|---|
 | `hardware/stl/case_front.stl` | Windows for both screens and the XIAO, button holes, USB opening, lanyard loop. Print it face down |
 | `hardware/stl/case_back.stl` | Four posts that press on the board, a slot for the switch. Print it flat side down |
 
-Print it in black. The words NEXT and PUSH are cut into the front: a white paint pen makes them easy to read.
+The opening for the XIAO gets a thin clear plastic cover, so you can see the board but can't touch it. It isn't printed. It can't be thicker than 0.5 mm, because the USB port sits only 0.6 mm behind the front. The gap for the USB cable stays open, so the card isn't waterproof.
+
+Print the case in black. The words NEXT and PUSH are cut into the front: a white paint pen makes them easy to read.
 
 Sizes differ a little between sellers, so measure your screens first. All sizes are at the top of `hardware/card.py`. It hasn't been test-printed yet.
 

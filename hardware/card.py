@@ -28,6 +28,7 @@ OLED = (27.3, 27.8)                  # 0.96" module
 OLED_WINDOW = (23.0, 12.0)           # the picture is 21.74 x 10.86
 OLED_DY = 1.0
 XIAO = (21.0, 17.8, 1.2)
+CLEAR = (24.0, 21.0, 0.5)            # clear plastic over the XIAO. The USB port is 0.6 behind the front, so it has to be thin
 MPU = (16.0, 21.0, 1.2)
 BATTERY = (25.0, 37.0, 5.0)          # 502535 cell including its small protection board
 BUTTON_H = 9.0                       # 6x6 button, total height
@@ -58,6 +59,7 @@ OLED_C = (hole(16.5, 0)[0], hole(0, 17)[1] + 1.7 - OLED[1] / 2)
 BUTTONS = {"NEXT": hole(12.5, 5), "PUSH": hole(12.5, 1)}
 XIAO_C = hole(19, 3)                 # on the front, USB towards the right edge
 XIAO_PINS = [hole(c, r) for r in (0, 6) for c in range(16, 23)]
+CLEAR_C = (XIAO_C[0] - 0.4, XIAO_C[1])   # ends just before the USB port so the cable still fits
 MPU_PINS = [hole(22, r) for r in range(8, 16)]       # on the back
 MPU_C = (hole(22, 0)[0] + 1.3 - MPU[0] / 2, hole(0, 11.5)[1])
 BAT_C = (18.2, 21.2)                 # on the back, behind the big screen
@@ -179,6 +181,8 @@ def electronics():
     for r in (0, 1):
         header("xiao", XIAO_PINS[r * 7:r * 7 + 7], z, FRONT_Z, z - XIAO[2] - 0.5, BACK_Z + 1)
 
+    add("clear_window", slab(CLEAR_C, CLEAR[:2], -CLEAR[2], 0).edges("|Z").fillet(1.5), (0.8, 0.9, 1.0, 0.2))   # stuck on the front face
+
     # back side
     z = BACK_Z + PIN_GAP
     add("mpu_board", drill(slab(MPU_C, MPU[:2], z, z + MPU[2]), MPU_PINS, z - 1, z + 3), (0.12, 0.3, 0.62))
@@ -230,8 +234,17 @@ def render(parts, out, eye, offsets=None, size=(1500, 1000), zoom=1.0, up=(0, 1,
         pd = vtk.vtkPolyData(); pd.SetPoints(pts); pd.SetPolys(polys)
         nm = vtk.vtkPolyDataNormals(); nm.SetInputData(pd); nm.SplittingOn(); nm.SetFeatureAngle(30); nm.ConsistencyOff()
         mp = vtk.vtkPolyDataMapper(); mp.SetInputConnection(nm.GetOutputPort())
-        a = vtk.vtkActor(); a.SetMapper(mp); a.GetProperty().SetColor(*colour)
+        a = vtk.vtkActor(); a.SetMapper(mp); a.GetProperty().SetColor(*colour[:3])
+        if len(colour) > 3:
+            a.GetProperty().SetOpacity(colour[3])
         a.GetProperty().SetAmbient(0.3); a.GetProperty().SetDiffuse(0.62); a.GetProperty().SetSpecular(0.25); a.GetProperty().SetSpecularPower(18)
+        if len(colour) > 3:      # clear plastic: show its edges too
+            a.GetProperty().SetSpecular(0.7)
+            edges = vtk.vtkFeatureEdges(); edges.SetInputData(pd); edges.BoundaryEdgesOff(); edges.ManifoldEdgesOff(); edges.NonManifoldEdgesOff(); edges.SetFeatureAngle(40); edges.ColoringOff()
+            clean = vtk.vtkCleanPolyData(); clean.SetInputData(pd); edges.SetInputConnection(clean.GetOutputPort())
+            em = vtk.vtkPolyDataMapper(); em.SetInputConnection(edges.GetOutputPort())
+            e = vtk.vtkActor(); e.SetMapper(em); e.GetProperty().SetColor(0.75, 0.85, 0.95); e.GetProperty().SetLineWidth(2); e.GetProperty().LightingOff(); e.GetProperty().SetOpacity(0.6)
+            ren.AddActor(e)
         ren.AddActor(a)
     # the pictures on the two screens
     for tex, part, c, (w, h), z in (
@@ -265,6 +278,8 @@ if __name__ == "__main__":
     print("case pieces are single solids:", f.solids().size() == 1, b.solids().size() == 1)
     print("valid shapes:", f.val().isValid(), b.val().isValid())
     print("outside: %.1f x %.1f x %.1f mm, plus the lanyard loop" % (X1 - X0, Y1 - Y0, DEPTH))
+    lab = labels().solids().vals()
+    print("clear window: %.1f mm from the letters, %.1f mm from the USB port's end" % (CLEAR_C[0] - CLEAR[0] / 2 - max(v.BoundingBox().xmax for v in lab), XIAO_C[0] + 12 - CLEAR_C[0] - CLEAR[0] / 2))
     print("filament if solid: %.0f g" % ((f.val().Volume() + b.val().Volume()) * 0.00124))
 
     for d in ("stl", "step"):
@@ -282,6 +297,6 @@ if __name__ == "__main__":
     render(parts, "render-front.png", (95, 75, -300), zoom=0.95)
     render(parts, "render-blob.png", (-60, 70, -300), zoom=0.95, screen="whee")
     render(parts, "render-back.png", (-20, 90, 320), zoom=0.95)
-    render(parts, "render-exploded.png", (330, 170, -330), {"front": -90, "tft": -38, "oled": -38, "xiao": -38, "button": -22, "mpu": 34,
+    render(parts, "render-exploded.png", (330, 170, -330), {"clear": -112, "front": -90, "tft": -38, "oled": -38, "xiao": -38, "button": -22, "mpu": 34,
            "battery": 34, "switch": 34, "back": 74, "screw": 100}, size=(1800, 1000), zoom=1.2, shift=(0.17, -0.16))
     render([p for p in parts if p[0] not in ("back", "screw")], "render-inside.png", (-20, 110, 320), zoom=0.95)
