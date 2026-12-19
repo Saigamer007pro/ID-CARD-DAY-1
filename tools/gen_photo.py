@@ -3,8 +3,8 @@
 Run:  pip install pillow
       python tools/gen_photo.py photo.jpg      then upload the code again
 
-This writes src/MyPhoto.h, which git ignores. Your photo stays on your computer
-and on your card, and never ends up on GitHub.
+This writes src/MyPhoto.h and simulator/my-photo.png. Git ignores both, so your
+photo stays on your computer and your card and doesn't end up on GitHub.
 """
 import os, sys
 from PIL import Image, ImageOps
@@ -14,6 +14,7 @@ if len(sys.argv) != 2:
 W, H = 240, 280
 im = ImageOps.exif_transpose(Image.open(sys.argv[1])).convert("RGB")
 im = ImageOps.fit(im, (W, H), Image.LANCZOS, centering=(0.5, 0.35))   # faces are usually a bit above the middle
+im.save(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "simulator", "my-photo.png"))   # for the simulator
 raw = im.tobytes()
 px = [(raw[i] >> 3) << 11 | (raw[i + 1] >> 2) << 5 | raw[i + 2] >> 3 for i in range(0, len(raw), 3)]
 out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "MyPhoto.h")

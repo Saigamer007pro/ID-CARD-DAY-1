@@ -23,7 +23,12 @@
   .key span { position: absolute; left: 50%; bottom: 106%; transform: translateX(-50%); font: bold calc(1.9 * var(--mm)) Verdana, sans-serif; color: #e9ecef; }
   #kPage { top: calc(35.9 * var(--mm)); } #kPoke { top: calc(46 * var(--mm)); }
   #xiao { position: absolute; left: calc(45.5 * var(--mm)); top: calc(32.1 * var(--mm)); width: calc(21 * var(--mm)); height: calc(17.8 * var(--mm)); border-radius: calc(1.5 * var(--mm)); background: #1b1d22; box-shadow: inset 0 0 0 1px #4b515b; }
-  #xiao::before { content: ""; position: absolute; left: 8%; top: 18%; width: 55%; height: 64%; background: #b9bdc4; border-radius: 3px; }
+  #xiao i { position: absolute; left: calc(.6 * var(--mm)); width: calc(17.78 * var(--mm)); top: 0; bottom: 0;   /* two rows of 7 pins */
+    background: radial-gradient(circle, #d9b04a calc(.55 * var(--mm)), transparent calc(.65 * var(--mm))) 0 calc(-6.3 * var(--mm)) / calc(2.54 * var(--mm)) calc(15.24 * var(--mm)); }
+  #xiao b, #xiao u { position: absolute; z-index: 1; color: #2a2d33; text-decoration: none; font: bold calc(2.3 * var(--mm)) Verdana, sans-serif; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; }
+  #xiao b { left: 34%; } #xiao u { left: 90%; font-size: calc(1.5 * var(--mm)); }
+  #xiao::before { content: ""; position: absolute; left: 5%; top: 18%; width: 57%; height: 64%; background: #b9bdc4; border-radius: 3px;
+    box-shadow: 0 0 0 1px #777d86; }
   #xiao::after { content: ""; position: absolute; right: -7%; top: 25%; width: 34%; height: 50%; background: #d5d8dd; border-radius: 6px; }
   footer { position: fixed; bottom: 0; left: 0; right: 0; padding: 14px; text-align: center; }
   footer button { font: inherit; color: inherit; border: 2px solid #5a616c; background: #0d0e11; border-radius: 8px; padding: 6px 14px; margin: 3px; cursor: pointer; }
@@ -39,7 +44,7 @@
 <svg id="strap" aria-hidden="true"><path fill="none" stroke="#5ee6b0" stroke-width="10"/></svg>
 <div id="card">
   <div id="tab"><i></i></div>
-  <div id="xiao"></div>
+  <div id="xiao" title="XIAO ESP32-S3: the small computer that runs the card"><i></i><b>XIAO</b><u>USB-C</u></div>
   <canvas id="big" width="240" height="280" aria-label="Big screen"></canvas>
   <canvas id="small" width="128" height="64" aria-label="Small screen"></canvas>
   <button class="key" id="kPage" aria-label="Next page"><span>NEXT</span></button>
@@ -74,13 +79,17 @@ const bigCtx = $('big').getContext('2d'), smallCtx = $('small').getContext('2d')
 // A photo you pick here is only shown on this page. It isn't uploaded anywhere.
 let photo = null;
 const tmp = Object.assign(document.createElement('canvas'), { width: 120, height: 140 });
-$('pick').onchange = async e => {
-  if (!e.target.files[0]) return;
-  const im = await createImageBitmap(e.target.files[0]), k = Math.max(240 / im.width, 280 / im.height);
+$('pick').onchange = async e => { if (e.target.files[0]) usePhoto(await createImageBitmap(e.target.files[0])); };
+function usePhoto(im) {
+  const k = Math.max(240 / im.width, 280 / im.height);
   photo = Object.assign(document.createElement('canvas'), { width: 240, height: 280 });
   photo.getContext('2d').drawImage(im, (240 - im.width * k) * .5, (280 - im.height * k) * .35, im.width * k, im.height * k);
-  while (sim.page() !== 0) sim.step(0, 0, 1, 0, 1);
-};
+  while (sim && sim.page() !== 0) sim.step(0, 0, 1, 0, 1);
+}
+// tools/gen_photo.py saves your photo here too. Git ignores it.
+const mine = new Image();
+mine.onload = () => usePhoto(mine);
+mine.src = 'my-photo.png';
 function show() {
   sim.draw();
   if (photo && sim.page() === 0) bigCtx.drawImage(photo, 0, 0);

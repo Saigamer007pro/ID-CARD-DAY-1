@@ -3,3 +3,4 @@
 __pycache__/
 # your own photo stays on your computer
 src/MyPhoto.h
+simulator/my-photo.png

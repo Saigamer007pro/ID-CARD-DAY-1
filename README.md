@@ -77,7 +77,7 @@ What decides his mood:
 1. Run `pip install pillow`, then `python tools/gen_photo.py photo.jpg`.
 2. Upload the code to the card again.
 
-The photo is cropped to fit. It's saved as `src/MyPhoto.h`, which git ignores, so it stays on your computer and your card and doesn't end up on GitHub.
+The photo is cropped to fit. The simulator shows it too. It's saved as `src/MyPhoto.h` and `simulator/my-photo.png`, which git ignores, so it stays on your computer and your card and doesn't end up on GitHub.
 
 ## Make it yours
 
