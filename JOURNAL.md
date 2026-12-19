@@ -9,7 +9,7 @@ created_at: "2026-12-19"
 
 ## Brainstorming
 
-I'm starting a challenge: one gadget a day, about 3 hours each. This one took 4. Every gadget has to be its own finished thing with its own hardware, and it can't be too easy.
+I'm starting a challenge: one gadget a day, about 3 hours each. This one took 5. Every gadget has to be its own finished thing with its own hardware, and it can't be too easy.
 
 Today was about designing it: the code, the simulator, the 3D model, the wiring plan and the parts list. I haven't ordered or built it yet. I made it with the help of AI.
 
@@ -30,8 +30,6 @@ I drew the card three times in my planner, once for each thing the big screen ca
 The rest stays the same in all three. The small screen says who I am, the N and P buttons (NEXT and PUSH) are in the middle, and the XIAO shows in the bottom right corner. The lines at the top are the lanyard.
 
 ![My three sketches: Blob, the photo and the QR code](docs/images/journal/brainstorm.jpg)
-
-**Time spent brainstorming: 1 hour**
 
 ## Hardware decisions
 
@@ -144,6 +142,4 @@ All the parts come to about $59, plus about $20 for shipping. That's $79 in tota
 - Print the case and see if it fits.
 - Measure how long the battery really lasts. My guess is 3 to 4 hours.
 
-**Time spent on everything else: 3 hours**
-
-**Total time spent: 4 hours**
+**Total time spent: 5 hours**
